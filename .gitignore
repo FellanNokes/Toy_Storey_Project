@@ -231,3 +231,7 @@ data/
 
 # Snowflake
 *setup_users.sql
+
+# dlt/dbt
+*.dlt/secrets.toml
+*/.dlt/secrets.toml

@@ -5,7 +5,8 @@ select
     h.snapshot_id,
     upper(trim(i.product_id)) as product_id,
     h.snapshot_timestamp,
-    {{ dbt_utils.generate_surrogate_key(['cast(h.snapshot_timestamp as date)']) }} as date_id,
+    cast(h.snapshot_timestamp as date) as snapshot_date, -- for sorting
+    {{ dbt_utils.generate_surrogate_key(["to_char(cast(h.snapshot_timestamp as date), 'YYYY-MM-DD')"]) }} as date_id,
     h.store_id,
     i.shelf_location,
     i.stock_status,
