@@ -36,3 +36,13 @@ def test_same_seed_gives_same_output():
     first = generate_month(get_products(), YEAR, MONTH)
     second = generate_month(get_products(), YEAR, MONTH)
     assert first == second
+
+def test_no_transactions_on_closed_days():
+    from datetime import date
+
+    from sales import is_closed
+
+    for month in (1, 6, 12):
+        for t in generate_month(get_products(), YEAR, month):
+            day = date.fromisoformat(t["transaction_timestamp"][:10])
+            assert not is_closed(day), t["transaction_id"]
