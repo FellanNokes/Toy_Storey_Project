@@ -15,6 +15,7 @@ GRANT USAGE ON DATABASE toy_storey TO ROLE toy_dlt_role;
 GRANT USAGE, CREATE TABLE, CREATE STAGE, CREATE FILE FORMAT ON SCHEMA toy_storey.staging TO ROLE toy_dlt_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA toy_storey.staging TO ROLE toy_dlt_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON FUTURE TABLES IN SCHEMA toy_storey.staging TO ROLE toy_dlt_role;
+GRANT CREATE SCHEMA ON DATABASE toy_storey TO ROLE toy_dlt_role;
 
 -- DBT role
 GRANT ROLE toy_dlt_role TO ROLE toy_dbt_role;
