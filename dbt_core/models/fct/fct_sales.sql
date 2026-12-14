@@ -5,7 +5,7 @@ select
     s.transaction_id,
     i.line_number,
     s.transaction_timestamp,
-    {{ dbt_utils.generate_surrogate_key(['cast(s.transaction_timestamp as date)']) }} as date_id,
+    {{ dbt_utils.generate_surrogate_key(["to_char(convert_timezone('Europe/Stockholm', s.transaction_timestamp)::date, 'YYYY-MM-DD')"]) }} as date_id,
     s.store_id,
     i.product_id,
     s.customer_id,
