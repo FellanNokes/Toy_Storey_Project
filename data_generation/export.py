@@ -10,17 +10,19 @@ from sales import generate_month
 from storage import DATA_DIR, save_jsonl
 
 
-def export_year(products: pd.DataFrame, year: int, folder: Path = DATA_DIR / "sales") -> None:
-    """Create one JSON Lines file per month for sales, plus daily inventory snapshots.
+def export_years(products: pd.DataFrame, start_year: int, end_year: int, folder: Path = DATA_DIR / "sales") -> None:
+    """Create one JSON Lines file per month for sales and inventory, from start_year to end_year.
 
-    The files get a dirty copy of the data. Inventory is simulated from the clean sales.
+    The files get a dirty copy of the data. Inventory is simulated from the clean sales,
+    with stock carried over between years.
     A summary of what was made dirty is saved to data/dirty_report.json (gitignored).
     """
+    months = [(year, month) for year in range(start_year, end_year + 1) for month in range(1, 13)]
     sales_report = Counter()
     inventory_report = Counter()
 
     all_transactions = []
-    for month in range(1, 13):
+    for year, month in months:
         transactions = generate_month(products, year, month)
         all_transactions.extend(transactions)
 
@@ -28,9 +30,10 @@ def export_year(products: pd.DataFrame, year: int, folder: Path = DATA_DIR / "sa
         sales_report.update(report)
         save_jsonl(dirty, f"sales_{year}_{month:02d}.jsonl", folder)
 
-    snapshots = simulate_inventory(products, all_transactions, year)
-    for month in range(1, 13):
-        month_snapshots = [s for s in snapshots if s["snapshot_timestamp"][5:7] == f"{month:02d}"]
+    snapshots = simulate_inventory(products, all_transactions, start_year, end_year)
+    for year, month in months:
+        prefix = f"{year}-{month:02d}"
+        month_snapshots = [s for s in snapshots if s["snapshot_timestamp"].startswith(prefix)]
 
         dirty, report = make_dirty(month_snapshots, INVENTORY_DIRT, INVENTORY_DIRT_LEVEL, seed=year * 100 + month + 50)
         inventory_report.update(report)

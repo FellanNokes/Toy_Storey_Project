@@ -1,6 +1,9 @@
 import calendar
+import csv
 from collections import OrderedDict
 from datetime import date, datetime, time, timedelta
+from functools import lru_cache
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -40,6 +43,25 @@ PAYDAY_FACTOR = 1.25
 BLACK_FRIDAY_FACTOR = 2.5
 BLACK_WEEK_FACTOR = 1.4
 
+# Christmas: ramps from DECEMBER_START to DECEMBER_PEAK between 1 and 23 December
+DECEMBER_START = 1.3
+DECEMBER_PEAK = 2.8
+
+# Growth over the years: the store sells more each year. Missing years = 1.0
+YEARLY_FACTORS = {2022: 0.6, 2023: 0.72, 2024: 0.85, 2025: 1.0, 2026: 1.12}
+
+# Monthly factor for the number of transactions. Missing months = 1.0
+MONTHLY_FACTORS = {1: 0.75, 2: 0.8, 3: 0.9, 9: 0.95, 11: 1.1, 12: 1.2}
+
+# Swedish holidays come from the dbt seed, the same source as dim_date
+HOLIDAY_SEED = Path(__file__).resolve().parents[1] / "dbt_core" / "seeds" / "swedish_holidays_2022_2026.csv"
+CLOSED_HOLIDAYS = {"Juldagen", "Nyårsdagen", "Midsommarafton"}
+
+EASTER_DAYS = 6          # days before Easter Sunday with more sales
+EASTER_FACTOR = 1.3
+SUMMER_BREAK_DAYS = 7    # days before Midsommarafton, around the start of the summer holiday
+SUMMER_BREAK_FACTOR = 1.25
+
 # Seasonal factor per category: {category: {month: factor}}. Missing months = 1.0
 SEASONAL_FACTORS = {
     "Pussel": {1: 1.5, 2: 1.4, 11: 1.3, 12: 1.3, 6: 0.7, 7: 0.6, 8: 0.7},
@@ -58,6 +80,32 @@ def create_faker(seed: int | None = None) -> Faker:
     return fake
 
 
+@lru_cache
+def load_holidays() -> dict[date, str]:
+    """Holidays from the dbt seed: {date: holiday_name}."""
+    with open(HOLIDAY_SEED, encoding="utf-8") as f:
+        return {date.fromisoformat(row["date"]): row["holiday_name"] for row in csv.DictReader(f)}
+
+
+def holiday_names(day: date) -> list[str]:
+    """Names of the holidays on this day, empty if none."""
+    name = load_holidays().get(day)
+    return [name] if name else []
+
+
+def holiday_date(year: int, name: str) -> date:
+    """The date of a named holiday in a given year."""
+    for day, holiday in load_holidays().items():
+        if day.year == year and holiday == name:
+            return day
+    raise ValueError(f"No holiday named {name} in {year} in {HOLIDAY_SEED.name}")
+
+
+def is_closed(day: date) -> bool:
+    """The store is closed on some holidays."""
+    return any(name in CLOSED_HOLIDAYS for name in holiday_names(day))
+
+
 def black_friday(year: int) -> date:
     """Black Friday is the day after the fourth Thursday in November."""
     first = date(year, 11, 1)
@@ -67,7 +115,7 @@ def black_friday(year: int) -> date:
 
 def day_factor(day: date) -> float:
     """How much busier this day is than a normal day."""
-    factor = 1.0
+    factor = YEARLY_FACTORS.get(day.year, 1.0) * MONTHLY_FACTORS.get(day.month, 1.0)
 
     bf = black_friday(day.year)
     if day == bf:
@@ -76,7 +124,15 @@ def day_factor(day: date) -> float:
         factor *= BLACK_WEEK_FACTOR
 
     if day.month == 12 and day.day <= 23:
-        factor *= 1.3 + 1.2 * (day.day - 1) / 22   # ramps from 1.3 to 2.5 before Christmas
+        factor *= DECEMBER_START + (DECEMBER_PEAK - DECEMBER_START) * (day.day - 1) / 22
+
+    easter = holiday_date(day.year, "Påskdagen")
+    if easter - timedelta(days=EASTER_DAYS) <= day < easter:
+        factor *= EASTER_FACTOR
+
+    midsummer = holiday_date(day.year, "Midsommarafton")
+    if midsummer - timedelta(days=SUMMER_BREAK_DAYS) <= day < midsummer:
+        factor *= SUMMER_BREAK_FACTOR
 
     if PAYDAY <= day.day < PAYDAY + PAYDAY_DAYS:
         factor *= PAYDAY_FACTOR
@@ -166,6 +222,9 @@ def generate_transaction(fake: Faker, products: list[dict], weights: list[float]
 
 def generate_day(fake: Faker, products: list[dict], day: date) -> list[dict]:
     """Create all transactions for one day. Busier on weekends, holidays and after payday."""
+    if is_closed(day):
+        return []
+
     low, high = WEEKEND_TRANSACTIONS if day.weekday() >= 5 else WEEKDAY_TRANSACTIONS
     n_transactions = round(fake.random_int(min=low, max=high) * day_factor(day))
     weights = product_weights(products, day.month)

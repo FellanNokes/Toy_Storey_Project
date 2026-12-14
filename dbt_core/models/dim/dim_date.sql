@@ -2,7 +2,7 @@ with date_spine as (
     {{ dbt_utils.date_spine(
         datepart="day",
         start_date="cast('2022-01-01' as date)",
-        end_date="cast('2026-12-31' as date)"
+        end_date="cast('2027-01-01' as date)"
     ) }}
 ), 
 src_holiday as(select * from {{ ref('src_holiday')}})
