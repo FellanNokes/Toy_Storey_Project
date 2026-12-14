@@ -83,9 +83,13 @@ def build_snapshot(day: date, state: dict, products: list[dict], rng: random.Ran
     }
 
 
-def simulate_inventory(products: pd.DataFrame, transactions: list[dict], year: int) -> list[dict]:
-    """Create one inventory snapshot per day, based on sales up to the day before."""
-    rng = random.Random(year)
+def simulate_inventory(products: pd.DataFrame, transactions: list[dict], start_year: int, end_year: int | None = None) -> list[dict]:
+    """Create one inventory snapshot per day, based on sales up to the day before.
+
+    Stock carries over from one year to the next, from 1 January start_year to 31 December end_year.
+    """
+    end_year = end_year or start_year
+    rng = random.Random(start_year)
     product_list = products.to_dict("records")
     sales_per_day = summarize_sales(transactions)
 
@@ -100,8 +104,8 @@ def simulate_inventory(products: pd.DataFrame, transactions: list[dict], year: i
     }
 
     snapshots = []
-    day = date(year, 1, 1)
-    while day.year == year:
+    day = date(start_year, 1, 1)
+    while day.year <= end_year:
         # 1. Deliver orders that arrive this morning
         for product_state in state.values():
             arriving = [qty for arrival, qty in product_state["on_order"] if arrival == day]
