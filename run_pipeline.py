@@ -1,3 +1,5 @@
+import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,9 +13,23 @@ STEPS = [
     ("Build dbt models", ["uv", "run", "dbt", "build"], ROOT / "dbt_core"),
 ]
 
-for name, command, cwd in STEPS:
-    print(f"\n=== {name} ===")
-    if subprocess.run(command, cwd=cwd).returncode != 0:
-        sys.exit(f"Step failed: {name}")
 
-print("\nPipeline done. Start the API and dashboard to see the result.")
+def main():
+    parser = argparse.ArgumentParser(description="Generate data, load it with dlt and build it with dbt.")
+    parser.add_argument("--clean", action="store_true", help="Generate clean data without the dirty data step")
+    args = parser.parse_args()
+
+    env = os.environ.copy()
+    if args.clean:
+        env["DIRTY_DATA"] = "off"
+
+    for name, command, cwd in STEPS:
+        print(f"\n=== {name} ===")
+        if subprocess.run(command, cwd=cwd, env=env).returncode != 0:
+            sys.exit(f"Step failed: {name}")
+
+    print("\nPipeline done. Start the API and dashboard to see the result.")
+
+
+if __name__ == "__main__":
+    main()
