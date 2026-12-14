@@ -41,7 +41,7 @@ def main():
         destination="snowflake", # for duckdb change snowflake -> raw
         dataset_name="staging",
     )
-    load_info = pipeline.run([products(), sales(), inventory()], refresh="drop_resources") #TODO: Remove drop_resources later
+    load_info = pipeline.run([products(), sales(), inventory()]) #TODO: Remove drop_resources later
     print(load_info)
 
 if __name__ == "__main__":
