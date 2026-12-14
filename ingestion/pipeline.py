@@ -38,7 +38,7 @@ def products():
 def main():
     pipeline = dlt.pipeline(
         pipeline_name="toystore",
-        destination="snowflake",
+        destination="snowflake", # for duckdb change snowflake -> raw
         dataset_name="staging",
     )
     load_info = pipeline.run([products(), sales(), inventory()])
