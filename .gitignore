@@ -233,4 +233,5 @@ data/
 *setup_users.sql
 
 # dlt/dbt
-ingestion/.dlt/secrets.toml
+*.dlt/secrets.toml
+*/.dlt/secrets.toml
