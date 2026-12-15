@@ -37,7 +37,9 @@ def show_header() -> None:
 def show_filters(df: pd.DataFrame) -> dict:
     """Draw the filters and return the selected values."""
     col_category, col_brand, col_level = st.columns(3)
-    categories = col_category.multiselect("Category", sorted(df["category"].dropna().unique()))
+    categories = col_category.multiselect(
+        "Category", sorted(df["category"].dropna().unique())
+    )
     brands = col_brand.multiselect("Brand", sorted(df["brand"].dropna().unique()))
     levels = col_level.multiselect(
         "Stock level",
@@ -48,7 +50,11 @@ def show_filters(df: pd.DataFrame) -> dict:
     col_check, col_days = st.columns([1, 2])
     not_sold_filter = col_check.checkbox("Not sold for a while")
     not_sold_days = col_days.number_input(
-        "Days since last sale", min_value=1, value=7, step=1, disabled=not not_sold_filter
+        "Days since last sale",
+        min_value=1,
+        value=7,
+        step=1,
+        disabled=not not_sold_filter,
     )
 
     return {
@@ -69,7 +75,9 @@ def apply_filters(df: pd.DataFrame, filters: dict) -> pd.DataFrame:
     if filters["levels"]:
         mask &= df["stock_level"].isin(filters["levels"])
     if filters["not_sold_days"] is not None:
-        mask &= df["days_since_last_sold"].fillna(float("inf")) >= filters["not_sold_days"]
+        mask &= (
+            df["days_since_last_sold"].fillna(float("inf")) >= filters["not_sold_days"]
+        )
     return df[mask]
 
 
@@ -88,14 +96,17 @@ def show_stock_table(df: pd.DataFrame) -> None:
         table,
         hide_index=True,
         width="stretch",
-        column_config={"Last sold": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")},
+        column_config={
+            "Last sold": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")
+        },
     )
 
 
 def show_stock_level_chart(df: pd.DataFrame) -> None:
     """Bar chart with the number of products per stock level, all levels shown."""
     counts = (
-        df["stock_level"].value_counts()
+        df["stock_level"]
+        .value_counts()
         .reindex(list(STOCK_LEVELS), fill_value=0)
         .rename_axis("stock_level")
         .reset_index(name="products")
@@ -106,7 +117,12 @@ def show_stock_level_chart(df: pd.DataFrame) -> None:
         alt.Chart(counts)
         .mark_bar()
         .encode(
-            x=alt.X("label:N", sort=[label for label, _ in STOCK_LEVELS.values()], title=None),
+            x=alt.X(
+                "label:N",
+                sort=[label for label, _ in STOCK_LEVELS.values()],
+                title=None,
+                axis=alt.Axis(labelAngle=0),
+            ),
             y=alt.Y("products:Q", title="Products", axis=alt.Axis(tickMinStep=1)),
             color=alt.Color(
                 "label:N",
