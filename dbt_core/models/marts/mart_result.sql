@@ -5,7 +5,7 @@ items AS (
     from {{ ref('fct_inventory_snapshot') }} 
     qualify row_number() over (partition by product_id order by snapshot_timestamp desc) = 1),
 date AS (
-    select * from {{ ref('dim_date') }}),
+    select * from {{ ref('dim_date') }})
 
 
 select
