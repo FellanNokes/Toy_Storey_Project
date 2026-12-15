@@ -1,26 +1,43 @@
-import duckdb
-from fastapi import HTTPException
+from functools import lru_cache
 
-from backend.config import DB_FILE, MARTS_SCHEMA
+import snowflake.connector
+from fastapi import HTTPException
+from snowflake.connector import DictCursor
+from snowflake.connector.errors import DatabaseError, ProgrammingError
+
+from backend.config import MARTS_SCHEMA, SNOWFLAKE
+
+# Our routers use ? for parameters, the connector uses %s by default
+snowflake.connector.paramstyle = "qmark"
+
+
+@lru_cache
+def get_connection() -> snowflake.connector.SnowflakeConnection:
+    """One shared connection, created on first use."""
+    return snowflake.connector.connect(**SNOWFLAKE)
 
 
 def query(sql: str, params: list | None = None) -> list[dict]:
-    """Run a read-only query against DuckDB and return rows as dicts."""
-    if not DB_FILE.exists():
-        raise HTTPException(status_code=503, detail=f"Database not found: {DB_FILE}")
+    """Run a query against Snowflake and return rows as dicts with lowercase keys."""
     try:
-        with duckdb.connect(str(DB_FILE), read_only=True) as con:
-            df = con.execute(sql, params or []).df()
-    except duckdb.CatalogException as e:
-        raise HTTPException(status_code=503, detail=f"Mart not built yet, run dbt build. {e}")
-    except duckdb.IOException as e:
-        raise HTTPException(status_code=503, detail=f"Database is locked, is dbt or dlt running? {e}")
-    except (duckdb.ParserException, duckdb.BinderException) as e:
-        raise HTTPException(status_code=500, detail=f"SQL error: {e}")
+        connection = get_connection()
+        if connection.is_closed():
+            get_connection.cache_clear()
+            connection = get_connection()
 
-    # Pandas turns NULL into NaN, which Pydantic rejects. Convert to None.
-    df = df.astype(object).where(df.notna(), None)
-    return df.to_dict("records")
+        with connection.cursor(DictCursor) as cursor:
+            cursor.execute(sql, params or [])
+            rows = cursor.fetchall()
+    except ProgrammingError as e:
+        # 2003 = object does not exist (mart or schema not built)
+        status = 503 if e.errno == 2003 else 500
+        raise HTTPException(status_code=status, detail=f"Snowflake query failed: {e.msg}")
+    except DatabaseError as e:
+        get_connection.cache_clear()
+        raise HTTPException(status_code=503, detail=f"Could not connect to Snowflake: {e.msg}")
+
+    # Snowflake returns column names in UPPERCASE, Pydantic models use lowercase
+    return [{key.lower(): value for key, value in row.items()} for row in rows]
 
 
 def mart(name: str) -> str:
