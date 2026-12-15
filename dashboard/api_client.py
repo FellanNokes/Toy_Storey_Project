@@ -39,3 +39,13 @@ def get_storeworker() -> pd.DataFrame:
     response = httpx.get(f"{API_URL}/storeworker/", timeout=10)
     response.raise_for_status()
     return pd.DataFrame(response.json())
+
+def get_stocklevel() -> pd.DataFrame:
+    """Fetch the latest stock level per product from the API."""
+    response = httpx.get(f"{API_URL}/inventory/stocklevel", timeout=10)
+    response.raise_for_status()
+    df = pd.DataFrame(response.json())
+    for column in ["last_sold_at", "last_restocked_at"]:
+        df[column] = pd.to_datetime(df[column], utc=True).dt.tz_convert("Europe/Stockholm")
+    df["snapshot_date"] = pd.to_datetime(df["snapshot_date"])
+    return df
