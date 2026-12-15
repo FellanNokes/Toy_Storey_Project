@@ -49,3 +49,9 @@ def get_stocklevel() -> pd.DataFrame:
         df[column] = pd.to_datetime(df[column], utc=True).dt.tz_convert("Europe/Stockholm")
     df["snapshot_date"] = pd.to_datetime(df["snapshot_date"])
     return df
+
+def get_result() -> pd.DataFrame:
+    """Fetch result data from the API."""
+    response = httpx.get(f"{API_URL}/result", timeout=10)
+    response.raise_for_status()
+    return pd.DataFrame(response.json())
