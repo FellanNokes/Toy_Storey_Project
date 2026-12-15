@@ -5,7 +5,7 @@ select
     h.snapshot_id,
     upper(trim(i.product_id)) as product_id,
     h.snapshot_timestamp,
-    cast(h.snapshot_timestamp as date) as snapshot_date, -- for sorting
+    convert_timezone('Europe/Stockholm', h.snapshot_timestamp)::date as snapshot_date, -- for sorting
     {{ dbt_utils.generate_surrogate_key(["to_char(convert_timezone('Europe/Stockholm', h.snapshot_timestamp)::date, 'YYYY-MM-DD')"]) }} as date_id,
     h.store_id,
     i.shelf_location,
