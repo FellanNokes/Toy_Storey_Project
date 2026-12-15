@@ -36,3 +36,12 @@ class Storeworker(BaseModel):
     unit_price: int
     shelf_location: str
     quantity_available: int
+
+class Result(BaseModel):
+    year: int
+    month: int
+    quarter: str
+    revenue: float
+    cost: float
+    profit: float
+    loss_in_returns: float
