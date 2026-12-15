@@ -37,6 +37,22 @@ class Storeworker(BaseModel):
     shelf_location: str
     quantity_available: int
 
+class StockLevelItem(BaseModel):
+    product_id: str
+    product_name: str | None = None
+    category: str | None = None
+    brand: str | None = None
+    shelf_location: str | None = None
+    quantity_on_hand: int
+    quantity_reserved: int
+    quantity_available: int
+    quantity_on_order: int
+    reorder_point: int
+    stock_level: str
+    last_sold_at: datetime | None = None
+    last_restocked_at: datetime | None = None
+    days_since_last_sold: int | None = None
+    snapshot_date: date
 class Result(BaseModel):
     year: int
     month: int
