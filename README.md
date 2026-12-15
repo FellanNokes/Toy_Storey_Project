@@ -85,6 +85,8 @@ uv run streamlit run dashboard/Toy_Storey.py        # terminal 2: dashboard
 
 ### 1. Generate data
 
+To change how the data looks (time period, seasons, holidays, product popularity), see [data_generation/README.md](data_generation/README.md).
+
 The generator acts as the store's register and inventory system. It writes one year of sales and daily inventory snapshots as JSON Lines, plus the product catalogue as CSV.
 
 ```bash

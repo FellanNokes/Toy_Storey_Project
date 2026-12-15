@@ -14,12 +14,17 @@ or add a new function and register it.
 """
 
 import copy
+import os
 import random
 from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
 
 DirtFunction = Callable[[dict, random.Random], list[dict]]
+
+# Turn the whole dirty step off with the environment variable DIRTY_DATA=off
+# (or run the pipeline with: uv run python run_pipeline.py --clean)
+DIRTY_DATA_ENV = "DIRTY_DATA"
 
 # Share of records that get dirty (0 turns it off)
 SALES_DIRT_LEVEL = 0.03
@@ -184,6 +189,11 @@ INVENTORY_DIRT: dict[str, tuple[DirtFunction, float]] = {
 
 
 # ---------- Main function ----------
+
+def dirty_data_enabled() -> bool:
+    """False when DIRTY_DATA is set to off, false or 0."""
+    return os.getenv(DIRTY_DATA_ENV, "on").strip().lower() not in {"off", "false", "0", "no"}
+
 
 def make_dirty(
     records: list[dict],
