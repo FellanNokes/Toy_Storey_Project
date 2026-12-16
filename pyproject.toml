@@ -1,7 +1,7 @@
 [project]
 name = "toy-storey-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "ELT pipeline for a fictional toy store: generator, dlt, dbt, Snowflake"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -11,19 +11,21 @@ dependencies = [
     "dlt[duckdb,snowflake]>=1.31.0",
     "duckdb>=2.0.0",
     "faker>=40.43.0",
-    "fastapi>=0.162.0",
-    "httpx>=0.28.1",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "pandas>=3.1.0",
     "python-dotenv>=1.2.4",
     "pytz>=2026.5",
     "snowflake-connector-python>=5.2.0",
-    "streamlit>=1.66.1",
-    "uvicorn>=0.54.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+]
+
+[tool.uv.workspace]
+members = [
+    "backend",
+    "frontend",
 ]
