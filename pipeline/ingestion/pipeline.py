@@ -4,8 +4,8 @@ from pathlib import Path
 import dlt 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
+PIPELINE_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = PIPELINE_DIR / "data"
 SALES_DIR = DATA_DIR / "sales"
 PRODUCTS_FILE = DATA_DIR / "products.csv"
 INVENTORY_DIR = DATA_DIR / "inventory"
