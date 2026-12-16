@@ -1,0 +1,17 @@
+FROM python:3.13-slim
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /app
+# UV_NO_SYNC: run_pipeline.py calls "uv run" in subprocesses, they should use the installed env as is
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_SYNC=1
+
+COPY pyproject.toml uv.lock ./
+COPY backend/pyproject.toml backend/pyproject.toml
+COPY dashboard/pyproject.toml dashboard/pyproject.toml
+COPY pipeline/pyproject.toml pipeline/pyproject.toml
+RUN uv sync --frozen --no-dev --package pipeline
+
+COPY pipeline/ pipeline/
+
+WORKDIR /app/pipeline
+ENTRYPOINT ["uv", "run", "python", "run_pipeline.py"]
