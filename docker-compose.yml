@@ -17,3 +17,12 @@ services:
       - "8501:8501"
     depends_on:
       - backend
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: pipeline/Dockerfile
+    profiles: ["pipeline"]
+    volumes:
+      - ./pipeline/ingestion/.dlt/secrets.toml:/app/pipeline/ingestion/.dlt/secrets.toml:ro
+      - ~/.dbt/profiles.yml:/root/.dbt/profiles.yml:ro
