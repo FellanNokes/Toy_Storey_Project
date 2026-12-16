@@ -23,7 +23,7 @@ from datetime import datetime
 DirtFunction = Callable[[dict, random.Random], list[dict]]
 
 # Turn the whole dirty step off with the environment variable DIRTY_DATA=off
-# (or run the pipeline with: uv run python run_pipeline.py --clean)
+# (or run the pipeline with: uv run python pipeline/run_pipeline.py --clean)
 DIRTY_DATA_ENV = "DIRTY_DATA"
 
 # Share of records that get dirty (0 turns it off)

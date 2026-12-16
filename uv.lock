@@ -16,6 +16,7 @@ resolution-markers = [
 members = [
     "backend",
     "dashboard",
+    "pipeline",
     "toy-storey-project",
 ]
 
@@ -1942,6 +1943,37 @@ wheels = [
 ]
 
 [[package]]
+name = "pipeline"
+version = "0.1.0"
+source = { virtual = "pipeline" }
+dependencies = [
+    { name = "dbt-core" },
+    { name = "dbt-duckdb" },
+    { name = "dbt-snowflake" },
+    { name = "dlt", extra = ["duckdb", "snowflake"] },
+    { name = "duckdb" },
+    { name = "faker" },
+    { name = "pandas" },
+    { name = "python-dotenv" },
+    { name = "pytz" },
+    { name = "snowflake-connector-python" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dbt-core", specifier = ">=1.12.6" },
+    { name = "dbt-duckdb", specifier = ">=1.11.1" },
+    { name = "dbt-snowflake", specifier = ">=1.12.5" },
+    { name = "dlt", extras = ["duckdb", "snowflake"], specifier = ">=1.31.0" },
+    { name = "duckdb", specifier = ">=2.0.0" },
+    { name = "faker", specifier = ">=40.43.0" },
+    { name = "pandas", specifier = ">=3.1.0" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "pytz", specifier = ">=2026.5" },
+    { name = "snowflake-connector-python", specifier = ">=5.2.0" },
+]
+
+[[package]]
 name = "platformdirs"
 version = "4.13.5"
 source = { registry = "https://pypi.org/simple" }
@@ -2950,17 +2982,10 @@ name = "toy-storey-project"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "dbt-core" },
-    { name = "dbt-duckdb" },
-    { name = "dbt-snowflake" },
-    { name = "dlt", extra = ["duckdb", "snowflake"] },
     { name = "duckdb" },
-    { name = "faker" },
     { name = "ipykernel" },
     { name = "matplotlib" },
     { name = "pandas" },
-    { name = "python-dotenv" },
-    { name = "pytz" },
     { name = "snowflake-connector-python" },
 ]
 
@@ -2971,17 +2996,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dbt-core", specifier = ">=1.12.6" },
-    { name = "dbt-duckdb", specifier = ">=1.11.1" },
-    { name = "dbt-snowflake", specifier = ">=1.12.5" },
-    { name = "dlt", extras = ["duckdb", "snowflake"], specifier = ">=1.31.0" },
     { name = "duckdb", specifier = ">=2.0.0" },
-    { name = "faker", specifier = ">=40.43.0" },
     { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pandas", specifier = ">=3.1.0" },
-    { name = "python-dotenv", specifier = ">=1.2.4" },
-    { name = "pytz", specifier = ">=2026.5" },
     { name = "snowflake-connector-python", specifier = ">=5.2.0" },
 ]
 

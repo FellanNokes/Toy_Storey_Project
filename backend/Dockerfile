@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /app
@@ -7,7 +7,6 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 # Install deps first so this layer is cached when only code changes
 COPY pyproject.toml uv.lock ./
 COPY backend/pyproject.toml backend/pyproject.toml
-COPY dashboard/pyproject.toml dashboard/pyproject.toml
 RUN uv sync --frozen --no-dev --package backend
 
 COPY backend/ backend/

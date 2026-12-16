@@ -233,5 +233,7 @@ data/
 *setup_users.sql
 
 # dlt/dbt
-*.dlt/secrets.toml
-*/.dlt/secrets.toml
+**/.dlt/secrets.toml
+
+# Local helper scripts
+**/peek_dirty.py
