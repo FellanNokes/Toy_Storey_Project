@@ -7,10 +7,10 @@ services:
     ports:
       - "8000:8000"
 
-  frontend:
+  dashboard:
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      dockerfile: dashboard/Dockerfile
     environment:
       API_URL: http://backend:8000
     ports:

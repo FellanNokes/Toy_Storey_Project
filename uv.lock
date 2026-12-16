@@ -15,7 +15,7 @@ resolution-markers = [
 [manifest]
 members = [
     "backend",
-    "frontend",
+    "dashboard",
     "toy-storey-project",
 ]
 
@@ -528,6 +528,25 @@ wheels = [
 ]
 
 [[package]]
+name = "dashboard"
+version = "0.1.0"
+source = { virtual = "dashboard" }
+dependencies = [
+    { name = "altair" },
+    { name = "httpx" },
+    { name = "pandas" },
+    { name = "streamlit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "altair", specifier = ">=6.4.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "pandas", specifier = ">=3.1.0" },
+    { name = "streamlit", specifier = ">=1.68.0" },
+]
+
+[[package]]
 name = "dbt-adapters"
 version = "1.24.5"
 source = { registry = "https://pypi.org/simple" }
@@ -858,25 +877,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8a/e1/3a32904bac7c3460e23a86e9e1529b40d0969a69bd4edefa31e2d2f1bae7/fonttools-4.67.0-cp315-cp315t-win32.whl", hash = "sha256:77e0d4096a2ac60aebe43928b5382766df2d148577db8e8ff79b6a50879a6c06", size = 2479606, upload-time = "2026-10-14T13:20:21.996Z" },
     { url = "https://files.pythonhosted.org/packages/fa/c5/8834cfb95383059addca24f591379d152f137689ff63766736c26b0f9b25/fonttools-4.67.0-cp315-cp315t-win_amd64.whl", hash = "sha256:8c58a8a9ad447bead6f91e5f50b23c0e4988538cdbd9bf2f68952b39f5900a84", size = 2527993, upload-time = "2026-10-14T13:20:23.949Z" },
     { url = "https://files.pythonhosted.org/packages/3d/61/4161946319472aaa9b897bd18ad5108a5b10f5ebaa503d921a001ac4fff9/fonttools-4.67.0-py3-none-any.whl", hash = "sha256:4304f03ed7f4ba000a8dcc941ad854bfa52e2f3b6112b8f099b6f431cf98e701", size = 1213142, upload-time = "2026-10-14T13:20:26.258Z" },
-]
-
-[[package]]
-name = "frontend"
-version = "0.1.0"
-source = { virtual = "frontend" }
-dependencies = [
-    { name = "altair" },
-    { name = "httpx" },
-    { name = "pandas" },
-    { name = "streamlit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "altair", specifier = ">=6.4.0" },
-    { name = "httpx", specifier = ">=0.29.0" },
-    { name = "pandas", specifier = ">=3.1.0" },
-    { name = "streamlit", specifier = ">=1.68.0" },
 ]
 
 [[package]]
