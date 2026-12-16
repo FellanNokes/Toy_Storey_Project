@@ -1,0 +1,17 @@
+[project]
+name = "pipeline"
+version = "0.1.0"
+description = "Data generation, dlt ingestion and dbt models"
+requires-python = ">=3.13"
+dependencies = [
+    "dbt-core>=1.12.6",
+    "dbt-duckdb>=1.11.1",
+    "dbt-snowflake>=1.12.5",
+    "dlt[duckdb,snowflake]>=1.31.0",
+    "duckdb>=2.0.0",
+    "faker>=40.43.0",
+    "pandas>=3.1.0",
+    "python-dotenv>=1.2.4",
+    "pytz>=2026.5",
+    "snowflake-connector-python>=5.2.0",
+]
