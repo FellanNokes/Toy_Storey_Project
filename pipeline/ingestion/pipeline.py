@@ -41,7 +41,10 @@ def main():
         destination="snowflake", # for duckdb change snowflake -> raw
         dataset_name="staging",
     )
-    load_info = pipeline.run([products(), sales(), inventory()]) #TODO: Remove drop_resources later
+    # Full reload on every run: the generator recreates all data each time,
+    # and merge would otherwise keep rows from earlier runs (e.g. dirty data
+    # or runs from another environment)
+    load_info = pipeline.run([products(), sales(), inventory()], refresh="drop_resources")
     print(load_info)
 
 if __name__ == "__main__":
