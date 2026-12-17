@@ -16,6 +16,7 @@ converted as (
         i.quantity_available,
         i.quantity_on_order,
         i.reorder_point,
+        i.last_order_date,
         i.unit_cost,
         i.unit_price
     from items i
@@ -38,6 +39,7 @@ select
     quantity_available,
     quantity_on_order,
     reorder_point,
+    last_order_date,
     unit_cost,
     unit_price,
     quantity_on_hand * unit_cost as inventory_value
