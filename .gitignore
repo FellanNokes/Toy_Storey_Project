@@ -234,6 +234,3 @@ data/
 
 # dlt/dbt
 **/.dlt/secrets.toml
-
-# Local helper scripts
-**/peek_dirty.py
