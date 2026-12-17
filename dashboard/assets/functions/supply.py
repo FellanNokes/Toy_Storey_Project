@@ -65,7 +65,7 @@ def show_kpis(df: pd.DataFrame) -> None:
             st.metric("Amount Returns", f"{total_returns:,}")
     with kpi2:
         with st.container(border=True):
-            st.metric("Return Loss", f"{total_return_loss:,.2f} SEK")
+            st.metric("Return Loss", f"{total_return_loss:,.0f} SEK")
     with kpi3:
         with st.container(border=True):
             st.metric("Return %", f"{return_pct:.2f}%")
