@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 
-from backend.routers import products, revenue, sales, storeworker, inventory
-from backend.routers import products, revenue, sales, storeworker, result
+from backend.routers import products, revenue, sales, storeworker, inventory, result
 
 app = FastAPI(title="Toy Storey API")
 app.include_router(sales.router)
