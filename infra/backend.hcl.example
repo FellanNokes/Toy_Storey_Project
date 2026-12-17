@@ -1,0 +1,6 @@
+# Copy to backend.hcl and fill in the names from the bootstrap step in README.md
+resource_group_name  = "rg-toystorey-tfstate"
+storage_account_name = "sttoystoreytfstate"
+container_name       = "tfstate"
+key                  = "toystorey.tfstate"
+use_azuread_auth     = true
