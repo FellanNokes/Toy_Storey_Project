@@ -65,3 +65,8 @@ def get_supply() -> pd.DataFrame:
         if col in df.columns:
             df[col] = pd.to_datetime(df[col], errors="coerce")
     return df
+
+def get_incoming() -> pd.DataFrame:
+    response = httpx.get(f"{API_URL}/inventory/incoming", timeout=10)
+    response.raise_for_status()
+    return pd.DataFrame(response.json())
