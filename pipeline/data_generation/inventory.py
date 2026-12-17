@@ -6,12 +6,20 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from products import get_store
+from sales import calculate_totals
 
 TIMEZONE = ZoneInfo("Europe/Stockholm")
 LEAD_TIME_DAYS = 3
 DELIVERY_TIME = time(5, 30)
 SNAPSHOT_TIME = time(6, 0)
 RESERVATION_SHARE = 0.2  # share of products with a customer reservation on a given day
+
+# Supplier stops: product_id -> first day the supplier no longer delivers.
+# Orders already placed stay "on order" and never arrive, so the product sells out.
+SUPPLY_STOPS = {
+    "PRD-10001": date(2026, 12, 1),  # Brandstation
+    "PRD-10014": date(2026, 12, 5),  # Barbie Docka
+}
 
 
 def to_timestamp(day: date, at: time) -> str:
@@ -28,23 +36,62 @@ def stock_status(on_hand: int, reorder_point: int) -> str:
     return "in_stock"
 
 
-def summarize_sales(transactions: list[dict]) -> dict:
-    """Group transactions per date and product.
+def is_supply_stopped(product_id: str, day: date) -> bool:
+    """True if the supplier of this product no longer delivers on this day."""
+    stop = SUPPLY_STOPS.get(product_id)
+    return stop is not None and day >= stop
 
-    Returns {date: {product_id: {"net_quantity": int, "last_sold_at": str | None}}}.
-    net_quantity is sold minus returned, since returns have negative quantity.
-    """
-    summary = defaultdict(lambda: defaultdict(lambda: {"net_quantity": 0, "last_sold_at": None}))
+
+def group_by_day(transactions: list[dict]) -> dict[date, list[dict]]:
+    """Group transactions per date, sorted by time within each day."""
+    per_day = defaultdict(list)
     for transaction in transactions:
-        timestamp = datetime.fromisoformat(transaction["transaction_timestamp"])
-        day = timestamp.date()
-        for item in transaction["items"]:
-            entry = summary[day][item["product_id"]]
-            entry["net_quantity"] += item["quantity"]
-            if transaction["transaction_type"] == "sale":
-                if entry["last_sold_at"] is None or timestamp > datetime.fromisoformat(entry["last_sold_at"]):
-                    entry["last_sold_at"] = timestamp.isoformat()
-    return summary
+        day = datetime.fromisoformat(transaction["transaction_timestamp"]).date()
+        per_day[day].append(transaction)
+    for day_transactions in per_day.values():
+        day_transactions.sort(key=lambda t: t["transaction_timestamp"])
+    return per_day
+
+
+def resize_line(item: dict, quantity: int) -> dict:
+    """Return a copy of a receipt line with a new quantity."""
+    if quantity == item["quantity"]:
+        return dict(item)
+    discount = round(item["discount_amount"] * quantity / item["quantity"], 2) + 0.0  # avoid -0.0
+    return {
+        **item,
+        "quantity": quantity,
+        "discount_amount": discount,
+        "line_total": round(item["unit_price"] * quantity - discount, 2),
+    }
+
+
+def apply_transaction(transaction: dict, state: dict) -> dict | None:
+    """Apply one receipt to the stock.
+
+    A sale only takes what is in stock: if 3 are wanted and 1 is left, 1 is sold.
+    Returns (negative quantity) always go back into stock.
+    Returns a copy of the receipt with the lines that went through, or None if no line is left.
+    The input receipt is never changed.
+    """
+    is_sale = transaction["transaction_type"] == "sale"
+    kept_items = []
+    for item in transaction["items"]:
+        product_state = state[item["product_id"]]
+        quantity = item["quantity"]
+        if is_sale:
+            quantity = min(quantity, product_state["on_hand"])
+            if quantity <= 0:
+                continue
+            product_state["last_sold_at"] = transaction["transaction_timestamp"]
+        product_state["on_hand"] -= quantity  # a return has negative quantity and adds stock
+        kept_items.append(resize_line(item, quantity))
+
+    if not kept_items:
+        return None
+    for number, item in enumerate(kept_items, start=1):
+        item["line_number"] = number
+    return {**transaction, "items": kept_items, **calculate_totals(kept_items)}
 
 
 def build_snapshot(day: date, state: dict, products: list[dict], rng: random.Random) -> dict:
@@ -83,15 +130,24 @@ def build_snapshot(day: date, state: dict, products: list[dict], rng: random.Ran
     }
 
 
-def simulate_inventory(products: pd.DataFrame, transactions: list[dict], start_year: int, end_year: int | None = None) -> list[dict]:
-    """Create one inventory snapshot per day, based on sales up to the day before.
+def simulate_inventory(
+    products: pd.DataFrame,
+    transactions: list[dict],
+    start_year: int,
+    end_year: int | None = None,
+) -> tuple[list[dict], list[dict]]:
+    """Simulate the stock day by day and only sell what is in stock.
 
-    Stock carries over from one year to the next, from 1 January start_year to 31 December end_year.
+    Returns (snapshots, kept_transactions):
+    - one inventory snapshot per morning, from 1 January start_year to 31 December end_year
+    - the receipts that went through, with lines removed or reduced when stock ran out
+
+    Stock carries over from one year to the next. The input transactions are never changed.
     """
     end_year = end_year or start_year
     rng = random.Random(start_year)
     product_list = products.to_dict("records")
-    sales_per_day = summarize_sales(transactions)
+    transactions_per_day = group_by_day(transactions)
 
     state = {
         p["product_id"]: {
@@ -104,25 +160,27 @@ def simulate_inventory(products: pd.DataFrame, transactions: list[dict], start_y
     }
 
     snapshots = []
+    kept_transactions = []
     day = date(start_year, 1, 1)
     while day.year <= end_year:
-        # 1. Deliver orders that arrive this morning
-        for product_state in state.values():
-            arriving = [qty for arrival, qty in product_state["on_order"] if arrival == day]
+        # 1. Deliver orders that have arrived, unless the supplier has stopped delivering
+        for product_id, product_state in state.items():
+            if is_supply_stopped(product_id, day):
+                continue
+            arriving = [qty for arrival, qty in product_state["on_order"] if arrival <= day]
             if arriving:
                 product_state["on_hand"] += sum(arriving)
-                product_state["on_order"] = [o for o in product_state["on_order"] if o[0] != day]
+                product_state["on_order"] = [o for o in product_state["on_order"] if o[0] > day]
                 product_state["last_restocked_at"] = to_timestamp(day, DELIVERY_TIME)
 
         # 2. Morning snapshot, before today's sales
         snapshots.append(build_snapshot(day, state, product_list, rng))
 
-        # 3. Apply today's sales and returns
-        for product_id, sales in sales_per_day.get(day, {}).items():
-            product_state = state[product_id]
-            product_state["on_hand"] -= sales["net_quantity"]
-            if sales["last_sold_at"]:
-                product_state["last_sold_at"] = sales["last_sold_at"]
+        # 3. Apply today's receipts in time order, only selling what is in stock
+        for transaction in transactions_per_day.get(day, []):
+            kept = apply_transaction(transaction, state)
+            if kept is not None:
+                kept_transactions.append(kept)
 
         # 4. Place orders for products that are running low
         for product in product_list:
@@ -134,4 +192,4 @@ def simulate_inventory(products: pd.DataFrame, transactions: list[dict], start_y
 
         day += timedelta(days=1)
 
-    return snapshots
+    return snapshots, kept_transactions
