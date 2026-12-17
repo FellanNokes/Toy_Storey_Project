@@ -55,3 +55,13 @@ def get_result() -> pd.DataFrame:
     response = httpx.get(f"{API_URL}/result", timeout=10)
     response.raise_for_status()
     return pd.DataFrame(response.json())
+
+def get_supply() -> pd.DataFrame:
+    """Fetch supply and returns data from the API."""
+    response = httpx.get(f"{API_URL}/supply/", timeout=10)
+    response.raise_for_status()
+    df = pd.DataFrame(response.json())
+    for col in ("last_sold_at", "last_restocked_at"):
+        if col in df.columns:
+            df[col] = pd.to_datetime(df[col], errors="coerce")
+    return df
