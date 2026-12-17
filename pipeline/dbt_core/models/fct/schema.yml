@@ -6,6 +6,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [transaction_id, line_number]
+
     columns:
       - name: date_id
         data_tests:
@@ -15,11 +16,44 @@ models:
                 to: ref('dim_date')
                 field: date_id
 
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+              config:
+                where: "lower(product_id) != 'unknown'"
+
+      - name: unit_price
+        data_tests:
+          - not_null
+
+      - name: payment_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['card', 'cash', 'swish', 'unknown']
+
+      - name: currency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SEK']
+
+      - name: employee_id
+        data_tests:
+          - not_null         
+
   - name: fct_inventory_snapshot
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [snapshot_id, product_id]
+
     columns:
       - name: date_id
         data_tests:
@@ -44,3 +78,26 @@ models:
               arguments:
                 to: ref('dim_store')
                 field: store_id
+      
+      - name: stock_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['in_stock', 'low_stock', 'out_of_stock']
+      
+      - name: quantity_on_hand
+        data_tests:
+          - not_null
+
+      - name: quantity_available
+        data_tests:
+          - not_null
+
+      - name: quantity_reserved
+        data_tests:
+          - not_null
+
+      - name: quantity_on_order
+        data_tests:
+          - not_null
