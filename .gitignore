@@ -234,3 +234,10 @@ data/
 
 # dlt/dbt
 **/.dlt/secrets.toml
+
+# Terraform
+infra/.terraform/
+*.tfstate
+*.tfstate.*
+infra/terraform.tfvars
+infra/backend.hcl
