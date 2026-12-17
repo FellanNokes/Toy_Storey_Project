@@ -66,6 +66,7 @@ class SupplyOverview(BaseModel):
     product_name: str
     category: str
     brand: str
+    year: int | None = None
     quantity_on_hand: int
     quantity_on_order: int
     reorder_point: int

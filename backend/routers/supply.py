@@ -10,6 +10,7 @@ router = APIRouter(prefix="/supply", tags=["supply"])
 def get_supply_overview(
     category: str | None = None,
     brand: str | None = None,
+    year: int | None = None,
 ):
     sql = f"""
         select
@@ -17,6 +18,7 @@ def get_supply_overview(
             product_name,
             category,
             brand,
+            year,
             quantity_on_hand,
             quantity_on_order,
             reorder_point,
@@ -37,5 +39,9 @@ def get_supply_overview(
     if brand:
         sql += " and brand = ?"
         params.append(brand)
+
+    if year:
+        sql += " and year = ?"
+        params.append(year)
 
     return query(sql, params)
