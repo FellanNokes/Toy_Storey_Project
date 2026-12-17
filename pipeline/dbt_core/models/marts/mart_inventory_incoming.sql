@@ -12,7 +12,6 @@ joined as (
         i.quantity_on_hand,
         i.quantity_on_order,
         i.last_ordered_at,
-        i.last_sold_at,
         i.unit_cost,
         i.reorder_point
     from inventory i
@@ -28,7 +27,6 @@ select
     quantity_on_hand,
     quantity_on_order,
     last_ordered_at,
-    last_sold_at,
     quantity_on_order * unit_cost as line_cost,
 
     -- KPI:s using windows function (show total on every row)
@@ -36,7 +34,4 @@ select
     count(distinct brand) over () as amount_diff_brands,
     sum(quantity_on_order) over () as total_prod_amount,
     sum(quantity_on_order * unit_cost) over () as cost_inc_deliveries,
-
-    -- Lowstock-flag, use or not?
-    case when quantity_on_hand < reorder_point then true else false end as is_lowstock
 from joined

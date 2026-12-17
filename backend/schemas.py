@@ -53,6 +53,7 @@ class StockLevelItem(BaseModel):
     last_restocked_at: datetime | None = None
     days_since_last_sold: int | None = None
     snapshot_date: date
+
 class Result(BaseModel):
     year: int
     month: int
@@ -61,3 +62,17 @@ class Result(BaseModel):
     cost: float
     profit: float
     loss_in_returns: float
+
+class Incoming(BaseModel):
+    product_id: str
+    product_name: str
+    category: str
+    brand: str
+    quantity_on_hand: int
+    quantity_on_order: int
+    last_ordered_at: datetime | None
+    line_cost: float
+    amount_diff_products: int
+    amount_diff_brands: int
+    total_prod_amount: float
+    cost_inc_deliveries: float
