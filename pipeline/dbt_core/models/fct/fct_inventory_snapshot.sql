@@ -39,7 +39,7 @@ select
     quantity_available,
     quantity_on_order,
     reorder_point,
-    last_order_date,
+    convert_timezone('Europe/Stockholm', last_ordered_at) as last_ordered_at,
     unit_cost,
     unit_price,
     quantity_on_hand * unit_cost as inventory_value
