@@ -19,7 +19,8 @@ def transactions() -> list[dict]:
 
 @pytest.fixture(scope="module")
 def snapshots(transactions) -> list[dict]:
-    return simulate_inventory(get_products(), transactions, YEAR)[:31]
+    snapshots, _ = simulate_inventory(get_products(), transactions, YEAR)
+    return snapshots[:31]
 
 
 @pytest.mark.parametrize("dirt", [SALES_DIRT, INVENTORY_DIRT])
