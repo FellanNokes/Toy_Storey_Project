@@ -2,16 +2,6 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-TABLE_COLUMNS = {
-    "year": "Year",
-    "month": "Month",
-    "revenue": "Revenue",
-    "cost": "Cost",
-    "profit": "Profit",
-    "loss_in_returns": "Loss in returns",
-    "quarter": "Quarter",
-}
-
 quarter_order = {
     "first_quarter": 1,
     "second_quarter": 2,
@@ -49,21 +39,21 @@ def choose_amount(granularity: str, df: pd.DataFrame) -> int:
     )
 
 
-def show_kpis(df_plot: pd.DataFrame, container) -> None:
+def show_kpis(df: pd.DataFrame, container) -> None:
     with container:
         kpi_cols = st.columns(4)
 
         kpi_cols[0].metric(
-            "Revenue (kr)", f"{df_plot['revenue'].sum():,.0f}"
+            "Revenue (SEK)", f"{df['revenue'].sum():,.0f}"
         )
         kpi_cols[1].metric(
-            "Cost (kr)", f"{df_plot['cost'].sum():,.0f}"
+            "Cost (SEK)", f"{df['cost'].sum():,.0f}"
         )
         kpi_cols[2].metric(
-            "Profit (kr)", f"{df_plot['profit'].sum():,.0f}"
+            "Profit (SEK)", f"{df['profit'].sum():,.0f}"
         )
         kpi_cols[3].metric(
-            "Loss in Returns (kr)", f"{df_plot['loss_in_returns'].sum():,.0f}"
+            "Loss in Returns (SEK)", f"{df['loss_in_returns'].sum():,.0f}"
         )
 
 
