@@ -9,7 +9,8 @@ from products import get_store
 from sales import calculate_totals
 
 TIMEZONE = ZoneInfo("Europe/Stockholm")
-LEAD_TIME_DAYS = 3
+LEAD_TIME_DAYS = (2, 5)  # an order arrives 2-5 days after it is placed (random per order)
+ORDER_TIME = time(19, 30)  # orders are placed after closing
 DELIVERY_TIME = time(5, 30)
 SNAPSHOT_TIME = time(6, 0)
 RESERVATION_SHARE = 0.2  # share of products with a customer reservation on a given day
@@ -111,13 +112,14 @@ def build_snapshot(day: date, state: dict, products: list[dict], rng: random.Ran
             "quantity_on_hand": on_hand,
             "quantity_reserved": reserved,
             "quantity_available": on_hand - reserved,
-            "quantity_on_order": sum(qty for _, qty in product_state["on_order"]),
+            "quantity_on_order": sum(order["quantity"] for order in product_state["on_order"]),
             "reorder_point": product["reorder_point"],
             "reorder_quantity": product["reorder_quantity"],
             "stock_status": stock_status(on_hand, product["reorder_point"]),
             "location": product["location"],
             "unit_cost": float(product["unit_cost"]),
             "unit_price": float(product["price_sek"]),
+            "last_ordered_at": product_state["last_ordered_at"],
             "last_restocked_at": product_state["last_restocked_at"],
             "last_sold_at": product_state["last_sold_at"],
         })
@@ -146,13 +148,15 @@ def simulate_inventory(
     """
     end_year = end_year or start_year
     rng = random.Random(start_year)
+    order_rng = random.Random(start_year + 1)  # own sequence, so lead times do not change the snapshots
     product_list = products.to_dict("records")
     transactions_per_day = group_by_day(transactions)
 
     state = {
         p["product_id"]: {
             "on_hand": int(p["start_stock"]),
-            "on_order": [],  # list of (arrival_date, quantity)
+            "on_order": [],  # list of {"ordered_at", "arrival", "quantity"}
+            "last_ordered_at": None,
             "last_restocked_at": None,
             "last_sold_at": None,
         }
@@ -167,10 +171,10 @@ def simulate_inventory(
         for product_id, product_state in state.items():
             if is_supply_stopped(product_id, day):
                 continue
-            arriving = [qty for arrival, qty in product_state["on_order"] if arrival <= day]
+            arriving = [order for order in product_state["on_order"] if order["arrival"] <= day]
             if arriving:
-                product_state["on_hand"] += sum(arriving)
-                product_state["on_order"] = [o for o in product_state["on_order"] if o[0] > day]
+                product_state["on_hand"] += sum(order["quantity"] for order in arriving)
+                product_state["on_order"] = [order for order in product_state["on_order"] if order["arrival"] > day]
                 product_state["last_restocked_at"] = to_timestamp(day, DELIVERY_TIME)
 
         # 2. Morning snapshot, before today's sales
@@ -185,10 +189,15 @@ def simulate_inventory(
         # 4. Place orders for products that are running low
         for product in product_list:
             product_state = state[product["product_id"]]
-            on_order = sum(qty for _, qty in product_state["on_order"])
+            on_order = sum(order["quantity"] for order in product_state["on_order"])
             if product_state["on_hand"] + on_order <= product["reorder_point"]:
-                arrival = day + timedelta(days=LEAD_TIME_DAYS)
-                product_state["on_order"].append((arrival, int(product["reorder_quantity"])))
+                ordered_at = to_timestamp(day, ORDER_TIME)
+                product_state["on_order"].append({
+                    "ordered_at": ordered_at,
+                    "arrival": day + timedelta(days=order_rng.randint(*LEAD_TIME_DAYS)),
+                    "quantity": int(product["reorder_quantity"]),
+                })
+                product_state["last_ordered_at"] = ordered_at
 
         day += timedelta(days=1)
 

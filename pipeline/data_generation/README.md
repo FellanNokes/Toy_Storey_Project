@@ -52,7 +52,7 @@ All settings are constants at the top of each file.
 | Seasonality per category | `sales.py` | `SEASONAL_FACTORS` |
 | How popular each product is | `products.py` | `popularity_weight` |
 | Stock levels and reordering | `products.py` | `start_stock`, `reorder_point`, `reorder_quantity` |
-| Delivery time for orders | `inventory.py` | `LEAD_TIME_DAYS` |
+| Delivery time for orders (min, max days) | `inventory.py` | `LEAD_TIME_DAYS` |
 | Suppliers that stop delivering | `inventory.py` | `SUPPLY_STOPS` |
 | Amount of dirty data | `dirty.py` | `SALES_DIRT_LEVEL`, `INVENTORY_DIRT_LEVEL` (0 turns it off) |
 
@@ -81,7 +81,15 @@ The generator first creates the receipts customers *want*, then `simulate_invent
 
 Only the receipts that went through are saved, so sales and inventory always agree. Stock never goes below 0. All of this happens on the clean data, before the dirty step.
 
-Stock carries over between years. When stock plus stock on order falls to `reorder_point`, an order of `reorder_quantity` arrives after `LEAD_TIME_DAYS`.
+Stock carries over between years. When stock plus stock on order falls to `reorder_point`, an order of `reorder_quantity` is placed after closing (`ORDER_TIME`) and arrives early in the morning (`DELIVERY_TIME`) 2–5 days later (`LEAD_TIME_DAYS`, random per order).
+
+Each snapshot has three timestamps per product:
+
+| Field | Meaning |
+|---|---|
+| `last_ordered_at` | When the latest order was placed. Later than `last_restocked_at` while an order is on its way |
+| `last_restocked_at` | When the latest delivery arrived |
+| `last_sold_at` | When the product was last sold |
 
 `SUPPLY_STOPS` lists products whose supplier stops delivering from a date. Orders already placed stay in `quantity_on_order` and never arrive, so the product sells out and stays out of stock.
 

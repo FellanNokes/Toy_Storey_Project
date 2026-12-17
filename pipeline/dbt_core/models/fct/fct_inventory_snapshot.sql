@@ -8,6 +8,7 @@ converted as (
         convert_timezone('Europe/Stockholm', h.snapshot_timestamp) as snapshot_timestamp,
         convert_timezone('Europe/Stockholm', i.last_sold_at) as last_sold_at,
         convert_timezone('Europe/Stockholm', i.last_restocked_at) as last_restocked_at,
+        convert_timezone('Europe/Stockholm', i.last_ordered_at) as last_ordered_at,
         h.store_id,
         i.shelf_location,
         i.stock_status,
@@ -38,6 +39,7 @@ select
     quantity_available,
     quantity_on_order,
     reorder_point,
+    last_ordered_at,
     unit_cost,
     unit_price,
     quantity_on_hand * unit_cost as inventory_value
