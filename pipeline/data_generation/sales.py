@@ -214,6 +214,19 @@ def build_items(
     return items
 
 
+def calculate_totals(items: list[dict]) -> dict:
+    """Receipt totals from its lines. VAT is included in the prices."""
+    subtotal = round(sum(i["unit_price"] * i["quantity"] for i in items), 2)
+    total_discount = round(sum(i["discount_amount"] for i in items), 2)
+    total_amount = round(subtotal - total_discount, 2)
+    return {
+        "subtotal": subtotal,
+        "total_discount": total_discount,
+        "vat_amount": round(total_amount * VAT_RATE / (1 + VAT_RATE), 2),
+        "total_amount": total_amount,
+    }
+
+
 def generate_transaction(
     fake: Faker,
     products: list[dict],
@@ -229,9 +242,6 @@ def generate_transaction(
     is_member = fake.random.random() < MEMBER_SHARE
 
     items = build_items(fake, products, weights, discount_share, sign)
-    subtotal = round(sum(i["unit_price"] * i["quantity"] for i in items), 2)
-    total_discount = round(sum(i["discount_amount"] for i in items), 2)
-    total_amount = round(subtotal - total_discount, 2)
 
     return {
         "transaction_id": f"TXN-{timestamp:%Y-%m-%d}-{number:06d}",
@@ -245,10 +255,7 @@ def generate_transaction(
         "campaign_code": campaign_code,
         "payment_method": fake.random_element(PAYMENT_METHODS),
         "currency": CURRENCY,
-        "subtotal": subtotal,
-        "total_discount": total_discount,
-        "vat_amount": round(total_amount * VAT_RATE / (1 + VAT_RATE), 2),
-        "total_amount": total_amount,
+        **calculate_totals(items),
     }
 
 
