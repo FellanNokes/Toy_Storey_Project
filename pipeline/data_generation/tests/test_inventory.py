@@ -88,3 +88,25 @@ def test_supply_stop(product_id, simulated):
     last = next(i for i in snapshots[-1]["items"] if i["product_id"] == product_id)
     assert last["stock_status"] == "out_of_stock"
     assert last["quantity_on_order"] > 0
+
+
+def test_order_placed_2_to_5_days_before_restock(simulated):
+    """When a product is restocked, the order it came from was placed 2-5 days earlier."""
+    snapshots, _ = simulated
+    for before, after in zip(snapshots, snapshots[1:]):
+        previous = {i["product_id"]: i for i in before["items"]}
+        for item in after["items"]:
+            restocked = item["last_restocked_at"]
+            if restocked is None or restocked == previous[item["product_id"]]["last_restocked_at"]:
+                continue
+            ordered = previous[item["product_id"]]["last_ordered_at"]
+            days = (date.fromisoformat(restocked[:10]) - date.fromisoformat(ordered[:10])).days
+            assert 2 <= days <= 5, (after["snapshot_id"], item["product_id"], ordered, restocked)
+
+
+def test_last_ordered_at_is_set_when_something_is_on_order(simulated):
+    snapshots, _ = simulated
+    for snapshot in snapshots:
+        for item in snapshot["items"]:
+            if item["quantity_on_order"] > 0:
+                assert item["last_ordered_at"] is not None, (snapshot["snapshot_id"], item["product_id"])
