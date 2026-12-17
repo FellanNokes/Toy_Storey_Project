@@ -11,7 +11,7 @@ select
     stock_status,
     last_sold_at,
     last_restocked_at,
-    last_orderd_at,
+    last_ordered_at,
     unit_cost,
     unit_price,
     _dlt_parent_id

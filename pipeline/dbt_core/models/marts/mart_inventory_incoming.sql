@@ -11,7 +11,7 @@ joined as (
         p.brand,
         i.quantity_on_hand,
         i.quantity_on_order,
-        i.last_orderd_at,
+        i.last_ordered_at,
         i.last_sold_at,
         i.unit_cost,
         i.reorder_point
@@ -27,7 +27,7 @@ select
     brand,
     quantity_on_hand,
     quantity_on_order,
-    last_orderd_at,
+    last_ordered_at,
     last_sold_at,
     quantity_on_order * unit_cost as line_cost,
 
