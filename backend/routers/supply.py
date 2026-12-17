@@ -31,11 +31,11 @@ def get_supply_overview(
     params = []
 
     if category:
-        sql += " and category = %s"
+        sql += " and category = ?"
         params.append(category)
 
     if brand:
-        sql += " and brand = %s"
+        sql += " and brand = ?"
         params.append(brand)
 
     return query(sql, params)
