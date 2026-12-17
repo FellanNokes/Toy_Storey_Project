@@ -61,3 +61,16 @@ class Result(BaseModel):
     cost: float
     profit: float
     loss_in_returns: float
+class SupplyOverview(BaseModel):
+    product_id: str
+    product_name: str
+    category: str
+    brand: str
+    quantity_on_hand: int
+    quantity_on_order: int
+    reorder_point: int
+    last_sold_at: datetime | None = None
+    last_restocked_at: datetime | None = None
+    amount_returns: int
+    return_loss: float
+    total_sold_qty: int
