@@ -19,7 +19,7 @@ joined as (
     where i.quantity_on_order > 0
 )
 
-select 
+select
     product_id,
     product_name,
     category,

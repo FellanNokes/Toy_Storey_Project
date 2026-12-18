@@ -11,7 +11,7 @@ dbt_toy_storey:
           alias: toystore
           read_only: true
 
-# For snowflake 
+# For snowflake
 dbt_toy_storey:
   outputs:
     dev:
@@ -25,4 +25,3 @@ dbt_toy_storey:
       user: transformer
       warehouse: toy_wh
   target: dev
-

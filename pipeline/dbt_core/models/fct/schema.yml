@@ -46,7 +46,7 @@ models:
 
       - name: employee_id
         data_tests:
-          - not_null         
+          - not_null
 
   - name: fct_inventory_snapshot
     data_tests:
@@ -78,14 +78,14 @@ models:
               arguments:
                 to: ref('dim_store')
                 field: store_id
-      
+
       - name: stock_status
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['in_stock', 'low_stock', 'out_of_stock']
-      
+
       - name: quantity_on_hand
         data_tests:
           - not_null
