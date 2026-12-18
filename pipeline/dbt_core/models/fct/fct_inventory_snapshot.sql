@@ -44,7 +44,3 @@ select
     unit_price,
     quantity_on_hand * unit_cost as inventory_value
 from converted
-
-
-
-

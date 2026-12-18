@@ -4,7 +4,7 @@ with date_spine as (
         start_date="cast('2022-01-01' as date)",
         end_date="cast('2027-01-01' as date)"
     ) }}
-), 
+),
 src_holiday as(select * from {{ ref('src_holiday')}})
 
 select

@@ -14,7 +14,7 @@ select
     start_stock,
     reorder_point,
     reorder_quantity
-from src_products 
+from src_products
 -- use the latest row for each product id
 qualify row_number() over (
     partition by product_id

@@ -40,7 +40,19 @@ jobs:
         with:
           python-version-file: .python-version
       - run: uv sync --all-packages --frozen
+      # Same hooks as locally: ruff check, ruff format, whitespace, yaml, large files, private keys
+      - run: uv run pre-commit run --all-files --show-diff-on-failure
       - run: uv run pytest
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so gitleaks can scan the commits in the PR
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   dbt:
     needs: changes

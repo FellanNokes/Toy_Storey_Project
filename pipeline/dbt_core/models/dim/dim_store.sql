@@ -5,7 +5,7 @@ select
     store_name,
     store_city,
     store_address
-from src_store 
+from src_store
 -- use the latest row for each product id
 qualify row_number() over (
     partition by store_id
