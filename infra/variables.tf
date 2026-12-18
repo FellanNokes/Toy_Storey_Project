@@ -53,3 +53,16 @@ variable "marts_schema" {
   type    = string
   default = "marts"
 }
+
+# ------------ Github ------------
+
+variable "github_identity_name" {
+  description = "Managed identity for GitHub Actions, created in infra/bootstrap."
+  type        = string
+  default     = "toystorey-github-actions"
+}
+
+variable "github_identity_resource_group" {
+  type    = string
+  default = "rg-toystorey-tfstate"
+}

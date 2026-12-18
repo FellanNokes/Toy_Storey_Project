@@ -17,12 +17,15 @@ Internet ──> dashboard (external ingress, :8501) ──> backend (internal i
 | `acr.tf`, `identity.tf` | Container registry and the identity that pulls from it |
 | `container-app-environment.tf` | The Container Apps environment (standard, not express) |
 | `backend-app.tf`, `dashboard-app.tf` | The two container apps |
+| `github-identity.tf` | Gives the GitHub Actions identity (from `bootstrap/`) access to the app |
 | `outputs.tf` | Names and URLs |
+| `bootstrap/` | Long-lived resources that survive `terraform destroy`, see `bootstrap/README.md` |
 
 ## First time setup
 
 ### 0. Requirements
 - Azure CLI and Terraform installed, `az login`, `az account set --subscription <id>`
+- **Owner**, or **Contributor + User Access Administrator**, on the subscription (Terraform creates role assignments)
 - Register the resource providers once per subscription:
   ```bash
   az provider register --namespace Microsoft.App
@@ -45,13 +48,23 @@ cp backend.hcl.example backend.hcl
 cp terraform.tfvars.example terraform.tfvars   # fill in the Snowflake values
 ```
 
-### 3. Init
+### 3. Bootstrap (once)
+Creates the identity GitHub Actions uses for deploys. It must exist before the main config, see `bootstrap/README.md`.
+```bash
+cd bootstrap
+terraform init -backend-config=../backend.hcl -backend-config="key=bootstrap.tfstate"
+terraform apply
+terraform output   # add these three as GitHub secrets
+cd ..
+```
+
+### 4. Init
 ```bash
 terraform init -backend-config=backend.hcl
 terraform validate
 ```
 
-### 4. Create the environment first and check it is not express
+### 5. Create the environment first and check it is not express
 ```bash
 terraform apply -target=azurerm_container_app_environment.env
 az containerapp env show -n toystorey-cae -g rg-toystorey --query properties.environmentMode -o tsv
@@ -65,7 +78,7 @@ az containerapp env create -n toystorey-cae -g rg-toystorey -l switzerlandnorth 
 terraform import azurerm_container_app_environment.env <environment resource id>
 ```
 
-### 5. Registry and identity, then push the images
+### 6. Registry and identity, then push the images
 The container apps can only be created when their images exist in ACR.
 ```bash
 terraform apply -target=azurerm_role_assignment.acr_pull
@@ -79,18 +92,22 @@ cd infra
 ```
 `az acr build` builds in Azure, so it does not matter if your laptop is ARM or x86.
 
-### 6. Everything else
+### 7. Everything else
 ```bash
 terraform apply
 terraform output dashboard_url
 ```
 
-### 7. Check
+### 8. Check
 - Open the dashboard URL. The first request can take 20–30 s (apps scale to zero when idle).
 - Logs: `az containerapp logs show -n toystorey-backend -g rg-toystorey --follow`
 
 ## Updating the apps
-After the first apply Terraform ignores the image (`lifecycle.ignore_changes`), CD owns it:
+After the first apply Terraform ignores the image (`lifecycle.ignore_changes`), CD owns it.
+`.github/workflows/deploy.yml` builds and deploys on every push to `main` that changes `backend/` or `dashboard/`.
+It can also be run by hand from the Actions tab. If the app is not deployed, the workflow skips.
+
+By hand:
 ```bash
 az acr build -r $ACR -t backend:<git-sha> -f backend/Dockerfile .
 az containerapp update -n toystorey-backend -g rg-toystorey --image $ACR.azurecr.io/backend:<git-sha>
@@ -105,4 +122,6 @@ Never commit them.
 ```bash
 terraform destroy
 ```
-The state storage account (`rg-toystorey-tfstate`) is not managed by Terraform, delete it by hand when the project is over.
+This removes the app, the registry (with all images) and the GitHub identity's access.
+The identity itself and the state storage (`rg-toystorey-tfstate`) stay, so the next `apply` works without new GitHub secrets.
+To deploy again, start from step 4. Delete `rg-toystorey-tfstate` by hand when the project is over.
