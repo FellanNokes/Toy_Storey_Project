@@ -1,8 +1,8 @@
 # Copy to terraform.tfvars (gitignored) and fill in.
-# Use the read-only backend user, not your own Snowflake login.
+# Use the read-only reporter user, not your own Snowflake login.
 snowflake_account   = "ORG-ACCOUNT"
-snowflake_user      = "BACKEND_READER"
+snowflake_user      = "<reporter user>"
 snowflake_password  = "change-me"
-snowflake_warehouse = "COMPUTE_WH"
+snowflake_warehouse = "TOY_WH"
 snowflake_database  = "TOY_STOREY"
-snowflake_role      = "MARTS_READER"
+snowflake_role      = "TOY_REPORTER_ROLE"

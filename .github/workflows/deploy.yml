@@ -1,0 +1,128 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "dashboard/**"
+      - "uv.lock"
+      - "pyproject.toml"
+  workflow_dispatch: # deploy both apps by hand from the Actions tab
+
+# Needed for the OIDC login to Azure
+permissions:
+  id-token: write
+  contents: read
+
+# Never two deploys at the same time, and never cancel one halfway
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-toystorey
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ github.event_name == 'workflow_dispatch' && '["backend","dashboard"]' || steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - 'uv.lock'
+              - 'pyproject.toml'
+            dashboard:
+              - 'dashboard/**'
+              - 'uv.lock'
+              - 'pyproject.toml'
+
+  deploy:
+    needs: changes
+    if: needs.changes.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.changes.outputs.apps) }}
+    env:
+      CONTAINER_APP: toystorey-${{ matrix.app }}
+    steps:
+      # Before infra/bootstrap has run there are no Azure secrets: skip instead of failing
+      - name: Check that Azure secrets exist
+        id: secrets
+        env:
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+        run: |
+          if [ -n "$CLIENT_ID" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "### Azure secrets missing, run infra/bootstrap first 💤" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.exists == 'true'
+
+      - uses: azure/login@v2
+        if: steps.secrets.outputs.exists == 'true'
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check if the app is deployed
+        id: deployed
+        if: steps.secrets.outputs.exists == 'true'
+        run: |
+          if az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" --only-show-errors > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "### $CONTAINER_APP is not deployed, skipping 💤" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Find the registry
+        if: steps.deployed.outputs.exists == 'true'
+        run: echo "ACR=$(az acr list -g "$RESOURCE_GROUP" --query '[0].name' -o tsv)" >> "$GITHUB_ENV"
+
+      # Tagged with the git sha (what runs) and latest (what terraform apply uses after a destroy)
+      - name: Build and push image
+        if: steps.deployed.outputs.exists == 'true'
+        run: |
+          az acr build -r "$ACR" \
+            -t "${{ matrix.app }}:${{ github.sha }}" \
+            -t "${{ matrix.app }}:latest" \
+            -f "${{ matrix.app }}/Dockerfile" .
+
+      - name: Update container app
+        if: steps.deployed.outputs.exists == 'true'
+        run: |
+          az containerapp update -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" \
+            --image "$ACR.azurecr.io/${{ matrix.app }}:${{ github.sha }}"
+
+      # The backend has internal ingress, so GitHub cannot call /health. Ask Azure if the new revision is healthy.
+      - name: Wait for a healthy revision
+        if: steps.deployed.outputs.exists == 'true'
+        run: |
+          REVISION=$(az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" --query properties.latestRevisionName -o tsv)
+          for i in $(seq 1 30); do
+            STATE=$(az containerapp revision show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" --revision "$REVISION" --query properties.healthState -o tsv)
+            echo "$REVISION: $STATE"
+            if [ "$STATE" = "Healthy" ]; then
+              echo "### $CONTAINER_APP deployed: \`${{ github.sha }}\` ✅" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$STATE" = "Unhealthy" ]; then
+              echo "### $CONTAINER_APP revision $REVISION is unhealthy ❌" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for $REVISION" && exit 1
