@@ -1,0 +1,35 @@
+import streamlit as st
+from api_client import ...
+from assets.functions.best_worst_sold import (
+    show_header,
+    show_kpis,
+    apply_filters,
+    worst_sold_filter,
+    product_table
+)
+
+@st.cache_data
+def get_data():
+    return ...()
+
+df = get_data()
+
+st.set_page_config(layout="wide")
+
+
+def layout_result():
+    show_header()
+
+    kpi_area = st.container()
+
+    categories = st.multiselect("Category", df["category"].dropna().unique())
+    filters = {"categories": categories}
+    
+    df_filtered = apply_filters(df, filters)
+    df_filtered = worst_sold_filter(df_filtered)
+
+    show_kpis(df, kpi_area)
+    product_table(df_filtered)
+
+if __name__ == "__main__":
+    layout_result()
