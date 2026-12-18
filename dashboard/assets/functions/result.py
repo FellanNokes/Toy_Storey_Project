@@ -7,7 +7,7 @@ quarter_order = {
     "second_quarter": 2,
     "third_quarter": 3,
     "fourth_quarter": 4,
-    "unknown": 5
+    "unknown": 5,
 }
 
 METRICS = ["revenue", "cost", "profit", "loss_in_returns"]
@@ -19,12 +19,15 @@ st.set_page_config(layout="wide")
 
 def show_header() -> None:
     st.title("Revenue/Cost/Profit")
-    st.info(body="""
+    st.info(
+        body="""
     **What can you find here?**
 
-    This dashboard shows you the revenue, cost, proffit and the loss in returns. 
-    In the filter you can choos between year, quarter and month.
-    """)
+    This dashboard shows you the revenue, cost, profit and the loss in returns.
+    In the filter you can choose between year, quarter and month.
+    """
+    )
+
 
 def choose_granularity() -> str:
     return st.selectbox("View by", ["year", "quarter", "month"])
@@ -35,7 +38,7 @@ def choose_amount(granularity: str, df: pd.DataFrame) -> int:
     return st.selectbox(
         "Number of periods",
         list(range(1, max_n + 1)),
-        index=min(3, max_n - 1),  
+        index=min(3, max_n - 1),
     )
 
 
@@ -43,49 +46,26 @@ def show_kpis(df: pd.DataFrame, container) -> None:
     with container:
         kpi_cols = st.columns(4)
 
-        kpi_cols[0].metric(
-            "Revenue (SEK)", f"{df['revenue'].sum():,.0f}"
-        )
-        kpi_cols[1].metric(
-            "Cost (SEK)", f"{df['cost'].sum():,.0f}"
-        )
-        kpi_cols[2].metric(
-            "Profit (SEK)", f"{df['profit'].sum():,.0f}"
-        )
-        kpi_cols[3].metric(
-            "Loss in Returns (SEK)", f"{df['loss_in_returns'].sum():,.0f}"
-        )
+        kpi_cols[0].metric("Revenue (SEK)", f"{df['revenue'].sum():,.0f}")
+        kpi_cols[1].metric("Cost (SEK)", f"{df['cost'].sum():,.0f}")
+        kpi_cols[2].metric("Profit (SEK)", f"{df['profit'].sum():,.0f}")
+        kpi_cols[3].metric("Loss in Returns (SEK)", f"{df['loss_in_returns'].sum():,.0f}")
 
 
 def build_plot_data(df: pd.DataFrame, granularity: str, amount: int) -> pd.DataFrame:
     if granularity == "year":
-        df_plot = (
-            df.groupby("year", as_index=False)[METRICS]
-              .sum()
-              .sort_values("year")
-              .tail(amount)
-        )
+        df_plot = df.groupby("year", as_index=False)[METRICS].sum().sort_values("year").tail(amount)
         df_plot["period"] = df_plot["year"].astype(str)
 
     elif granularity == "quarter":
-        df_plot = (
-            df.groupby(["year", "quarter"], as_index=False)[METRICS]
-              .sum()
-        )
+        df_plot = df.groupby(["year", "quarter"], as_index=False)[METRICS].sum()
         df_plot["quarter_num"] = df_plot["quarter"].map(quarter_order)
-        df_plot = (
-            df_plot.sort_values(["year", "quarter_num"])
-              .tail(amount)
-        )
+        df_plot = df_plot.sort_values(["year", "quarter_num"]).tail(amount)
         df_plot["period"] = df_plot["year"].astype(str) + " " + df_plot["quarter"]
 
     else:  # month
         df_plot = df.sort_values(["year", "month"]).tail(amount)
-        df_plot["period"] = (
-            df_plot["year"].astype(str)
-            + "-"
-            + df_plot["month"].astype(str).str.zfill(2)
-        )
+        df_plot["period"] = df_plot["year"].astype(str) + "-" + df_plot["month"].astype(str).str.zfill(2)
 
     return df_plot
 

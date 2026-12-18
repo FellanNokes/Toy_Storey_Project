@@ -54,19 +54,12 @@ YEARLY_FACTORS = {2022: 0.6, 2023: 0.72, 2024: 0.85, 2025: 1.0, 2026: 1.12}
 MONTHLY_FACTORS = {1: 0.75, 2: 0.8, 3: 0.9, 9: 0.95, 11: 1.1, 12: 1.2}
 
 # Swedish holidays come from the dbt seed, the same source as dim_date
-HOLIDAY_SEED = (
-    Path(__file__).resolve().parents[1]
-    / "dbt_core"
-    / "seeds"
-    / "swedish_holidays_2022_2026.csv"
-)
+HOLIDAY_SEED = Path(__file__).resolve().parents[1] / "dbt_core" / "seeds" / "swedish_holidays_2022_2026.csv"
 CLOSED_HOLIDAYS = {"Juldagen", "Nyårsdagen", "Midsommarafton"}
 
 EASTER_DAYS = 6  # days before Easter Sunday with more sales
 EASTER_FACTOR = 1.3
-SUMMER_BREAK_DAYS = (
-    7  # days before Midsommarafton, around the start of the summer holiday
-)
+SUMMER_BREAK_DAYS = 7  # days before Midsommarafton, around the start of the summer holiday
 SUMMER_BREAK_FACTOR = 1.25
 
 # Seasonal factor per category: {category: {month: factor}}. Missing months = 1.0
@@ -95,10 +88,7 @@ def create_faker(seed: int | None = None) -> Faker:
 def load_holidays() -> dict[date, str]:
     """Holidays from the dbt seed: {date: holiday_name}."""
     with open(HOLIDAY_SEED, encoding="utf-8") as f:
-        return {
-            date.fromisoformat(row["date"]): row["holiday_name"]
-            for row in csv.DictReader(f)
-        }
+        return {date.fromisoformat(row["date"]): row["holiday_name"] for row in csv.DictReader(f)}
 
 
 def holiday_names(day: date) -> list[str]:
@@ -156,17 +146,12 @@ def day_factor(day: date) -> float:
 
 def product_weights(products: list[dict], month: int) -> list[float]:
     """Popularity weight per product, adjusted for the season of its category."""
-    return [
-        p["popularity_weight"] * SEASONAL_FACTORS.get(p["category"], {}).get(month, 1.0)
-        for p in products
-    ]
+    return [p["popularity_weight"] * SEASONAL_FACTORS.get(p["category"], {}).get(month, 1.0) for p in products]
 
 
-def pick_products(
-    fake: Faker, products: list[dict], weights: list[float], n: int
-) -> list[dict]:
+def pick_products(fake: Faker, products: list[dict], weights: list[float], n: int) -> list[dict]:
     """Pick n different products, where a higher weight means a higher chance."""
-    pool = list(zip(products, weights))
+    pool = list(zip(products, weights, strict=True))
     chosen = []
     for _ in range(min(n, len(pool))):
         index = fake.random.choices(range(len(pool)), weights=[w for _, w in pool])[0]
@@ -197,9 +182,7 @@ def build_items(
     for line_number, product in enumerate(chosen, start=1):
         quantity = fake.random_int(min=1, max=3) * sign
         unit_price = float(product["price_sek"])
-        discount_amount = (
-            round(unit_price * quantity * discount_share, 2) + 0.0
-        )  # avoid -0.0
+        discount_amount = round(unit_price * quantity * discount_share, 2) + 0.0  # avoid -0.0
         items.append(
             {
                 "line_number": line_number,
@@ -271,15 +254,10 @@ def generate_day(fake: Faker, products: list[dict], day: date) -> list[dict]:
     opening = datetime.combine(day, OPENING_TIME)
     closing = datetime.combine(day, CLOSING_TIME)
     times = sorted(
-        fake.date_time_between_dates(opening, closing).replace(
-            microsecond=0, tzinfo=TIMEZONE
-        )
+        fake.date_time_between_dates(opening, closing).replace(microsecond=0, tzinfo=TIMEZONE)
         for _ in range(n_transactions)
     )
-    return [
-        generate_transaction(fake, products, weights, ts, number)
-        for number, ts in enumerate(times, start=1)
-    ]
+    return [generate_transaction(fake, products, weights, ts, number) for number, ts in enumerate(times, start=1)]
 
 
 def generate_month(products: pd.DataFrame, year: int, month: int) -> list[dict]:
@@ -290,7 +268,5 @@ def generate_month(products: pd.DataFrame, year: int, month: int) -> list[dict]:
 
     transactions = []
     for day_number in range(1, last_day + 1):
-        transactions.extend(
-            generate_day(fake, product_list, date(year, month, day_number))
-        )
+        transactions.extend(generate_day(fake, product_list, date(year, month, day_number)))
     return transactions

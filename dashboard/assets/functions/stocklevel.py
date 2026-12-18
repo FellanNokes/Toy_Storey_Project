@@ -37,9 +37,7 @@ def show_header() -> None:
 def show_filters(df: pd.DataFrame) -> dict:
     """Draw the filters and return the selected values."""
     col_category, col_brand, col_level = st.columns(3)
-    categories = col_category.multiselect(
-        "Category", sorted(df["category"].dropna().unique())
-    )
+    categories = col_category.multiselect("Category", sorted(df["category"].dropna().unique()))
     brands = col_brand.multiselect("Brand", sorted(df["brand"].dropna().unique()))
     levels = col_level.multiselect(
         "Stock level",
@@ -75,9 +73,7 @@ def apply_filters(df: pd.DataFrame, filters: dict) -> pd.DataFrame:
     if filters["levels"]:
         mask &= df["stock_level"].isin(filters["levels"])
     if filters["not_sold_days"] is not None:
-        mask &= (
-            df["days_since_last_sold"].fillna(float("inf")) >= filters["not_sold_days"]
-        )
+        mask &= df["days_since_last_sold"].fillna(float("inf")) >= filters["not_sold_days"]
     return df[mask]
 
 
@@ -96,9 +92,7 @@ def show_stock_table(df: pd.DataFrame) -> None:
         table,
         hide_index=True,
         width="stretch",
-        column_config={
-            "Last sold": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")
-        },
+        column_config={"Last sold": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")},
     )
 
 

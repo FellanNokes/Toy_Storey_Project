@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-import dlt 
+import dlt
 import pandas as pd
 
 PIPELINE_DIR = Path(__file__).resolve().parents[1]
@@ -38,7 +38,7 @@ def products():
 def main():
     pipeline = dlt.pipeline(
         pipeline_name="toystore",
-        destination="snowflake", # for duckdb change snowflake -> raw
+        destination="snowflake",  # for duckdb change snowflake -> raw
         dataset_name="staging",
     )
     # Full reload on every run: the generator recreates all data each time,
@@ -46,6 +46,7 @@ def main():
     # or runs from another environment)
     load_info = pipeline.run([products(), sales(), inventory()], refresh="drop_resources")
     print(load_info)
+
 
 if __name__ == "__main__":
     main()

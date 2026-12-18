@@ -4,7 +4,6 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
-
 from products import get_store
 from sales import calculate_totals
 
@@ -107,22 +106,24 @@ def build_snapshot(day: date, state: dict, products: list[dict], rng: random.Ran
         if on_hand > 0 and rng.random() < RESERVATION_SHARE:
             reserved = min(rng.randint(1, 2), on_hand)
 
-        items.append({
-            "product_id": product["product_id"],
-            "quantity_on_hand": on_hand,
-            "quantity_reserved": reserved,
-            "quantity_available": on_hand - reserved,
-            "quantity_on_order": sum(order["quantity"] for order in product_state["on_order"]),
-            "reorder_point": product["reorder_point"],
-            "reorder_quantity": product["reorder_quantity"],
-            "stock_status": stock_status(on_hand, product["reorder_point"]),
-            "location": product["location"],
-            "unit_cost": float(product["unit_cost"]),
-            "unit_price": float(product["price_sek"]),
-            "last_ordered_at": product_state["last_ordered_at"],
-            "last_restocked_at": product_state["last_restocked_at"],
-            "last_sold_at": product_state["last_sold_at"],
-        })
+        items.append(
+            {
+                "product_id": product["product_id"],
+                "quantity_on_hand": on_hand,
+                "quantity_reserved": reserved,
+                "quantity_available": on_hand - reserved,
+                "quantity_on_order": sum(order["quantity"] for order in product_state["on_order"]),
+                "reorder_point": product["reorder_point"],
+                "reorder_quantity": product["reorder_quantity"],
+                "stock_status": stock_status(on_hand, product["reorder_point"]),
+                "location": product["location"],
+                "unit_cost": float(product["unit_cost"]),
+                "unit_price": float(product["price_sek"]),
+                "last_ordered_at": product_state["last_ordered_at"],
+                "last_restocked_at": product_state["last_restocked_at"],
+                "last_sold_at": product_state["last_sold_at"],
+            }
+        )
 
     return {
         "snapshot_id": f"SNAP-{day:%Y-%m-%d}-{store['store_id']}",
@@ -192,11 +193,13 @@ def simulate_inventory(
             on_order = sum(order["quantity"] for order in product_state["on_order"])
             if product_state["on_hand"] + on_order <= product["reorder_point"]:
                 ordered_at = to_timestamp(day, ORDER_TIME)
-                product_state["on_order"].append({
-                    "ordered_at": ordered_at,
-                    "arrival": day + timedelta(days=order_rng.randint(*LEAD_TIME_DAYS)),
-                    "quantity": int(product["reorder_quantity"]),
-                })
+                product_state["on_order"].append(
+                    {
+                        "ordered_at": ordered_at,
+                        "arrival": day + timedelta(days=order_rng.randint(*LEAD_TIME_DAYS)),
+                        "quantity": int(product["reorder_quantity"]),
+                    }
+                )
                 product_state["last_ordered_at"] = ordered_at
 
         day += timedelta(days=1)

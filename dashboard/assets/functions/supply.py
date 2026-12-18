@@ -4,10 +4,7 @@ import streamlit as st
 
 def show_header() -> None:
     st.title("Supply & Returns Overview")
-    st.info(
-        "Monitor product returns, return loss, and current inventory levels "
-        "across categories and brands."
-    )
+    st.info("Monitor product returns, return loss, and current inventory levels across categories and brands.")
 
 
 def show_filters(df: pd.DataFrame) -> dict:
@@ -93,12 +90,8 @@ def show_supply_table(df: pd.DataFrame) -> None:
             "quantity_on_hand": "Qty Hand",
             "quantity_on_order": "Qty Order",
             "amount_returns": "Amount Returns",
-            "last_sold_at": st.column_config.DatetimeColumn(
-                "Last Sold At", format="YYYY-MM-DD HH:mm"
-            ),
-            "last_restocked_at": st.column_config.DatetimeColumn(
-                "Last Restock At", format="YYYY-MM-DD HH:mm"
-            ),
+            "last_sold_at": st.column_config.DatetimeColumn("Last Sold At", format="YYYY-MM-DD HH:mm"),
+            "last_restocked_at": st.column_config.DatetimeColumn("Last Restock At", format="YYYY-MM-DD HH:mm"),
             "reorder_point": "Reorder Point",
         },
     )

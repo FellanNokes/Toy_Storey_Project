@@ -1,0 +1,14 @@
+# Used only by GitHub Actions (DBT_PROFILES_DIR points here). Values come from repo secrets.
+dbt_toy_storey:
+  target: ci
+  outputs:
+    ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_CI_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_CI_PASSWORD') }}"
+      role: TOY_CI_ROLE
+      warehouse: TOY_WH
+      database: TOY_STOREY
+      schema: ci
+      threads: 4

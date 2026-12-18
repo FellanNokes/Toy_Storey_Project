@@ -11,7 +11,7 @@ def get_result():
     """Result of revenue, cost and profit."""
     sql = f"""
         select *
-        from {mart('mart_result')}
+        from {mart("mart_result")}
         order by year asc, month asc
     """
     return query(sql)

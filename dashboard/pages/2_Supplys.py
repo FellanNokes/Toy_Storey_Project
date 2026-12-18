@@ -1,3 +1,4 @@
+import streamlit as st
 from assets.functions.supply import (
     apply_filters,
     show_filters,
@@ -6,7 +7,6 @@ from assets.functions.supply import (
     show_supply_table,
 )
 from data import load_supply
-import streamlit as st
 
 supply = load_supply()
 

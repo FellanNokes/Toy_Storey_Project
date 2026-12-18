@@ -1,7 +1,6 @@
 import copy
 
 import pytest
-
 from dirty import INVENTORY_DIRT, SALES_DIRT, make_dirty
 from inventory import simulate_inventory
 from products import get_products
