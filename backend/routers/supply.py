@@ -6,7 +6,7 @@ from backend.schemas import SupplyOverview, BestWorstSold
 router = APIRouter(prefix="/supply", tags=["supply"])
 
 
-@router.get("/supply", response_model=list[SupplyOverview])
+@router.get("", response_model=list[SupplyOverview])
 def get_supply_overview(
     category: str | None = None,
     brand: str | None = None,

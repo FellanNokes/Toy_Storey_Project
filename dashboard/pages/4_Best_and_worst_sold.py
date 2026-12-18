@@ -1,16 +1,17 @@
 import streamlit as st
-from api_client import ...
+from api_client import get_best_worst_sold
 from assets.functions.best_worst_sold import (
     show_header,
     show_kpis,
     apply_filters,
     worst_sold_filter,
-    product_table
+    product_table,
+    add_trend
 )
 
 @st.cache_data
 def get_data():
-    return ...()
+    return get_best_worst_sold()
 
 df = get_data()
 
@@ -27,6 +28,7 @@ def layout_result():
     
     df_filtered = apply_filters(df, filters)
     df_filtered = worst_sold_filter(df_filtered)
+    df_filtered = add_trend(df_filtered)
 
     show_kpis(df, kpi_area)
     product_table(df_filtered)

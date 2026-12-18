@@ -3,7 +3,7 @@ import os
 import httpx
 import pandas as pd
 
-API_URL = os.getenv("API_URL", "http://localhost:8000")
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 
 def get_daily_revenue() -> pd.DataFrame:
@@ -61,7 +61,7 @@ def get_result() -> pd.DataFrame:
 
 def get_supply() -> pd.DataFrame:
     """Fetch supply and returns data from the API."""
-    response = httpx.get(f"{API_URL}/supply/", timeout=10)
+    response = httpx.get(f"{API_URL}/supply", timeout=10)
     response.raise_for_status()
     df = pd.DataFrame(response.json())
     for col in ("last_sold_at", "last_restocked_at"):
@@ -71,12 +71,12 @@ def get_supply() -> pd.DataFrame:
 
 
 def get_incoming() -> pd.DataFrame:
-    response = httpx.get(f"{API_URL}/inventory/incoming", timeout=10)
+    response = httpx.get(f"{API_URL}/inventory/incoming", timeout=10, follow_redirects=True)
     response.raise_for_status()
     return pd.DataFrame(response.json())
 
 
 def get_best_worst_sold() -> pd.DataFrame:
-    response = httpx.get(f"{API_URL}/supply/best_worst_sold", timeout=10)
+    response = httpx.get(f"{API_URL}/supply/best_worst_sold", timeout=10, follow_redirects=True)
     response.raise_for_status()
     return pd.DataFrame(response.json())
