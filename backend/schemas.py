@@ -1,11 +1,14 @@
 from datetime import date, datetime
+
 from pydantic import BaseModel
+
 
 class DailyRevenue(BaseModel):
     date: date
     revenue: float
-    transactions: int 
+    transactions: int
     items_sold: int
+
 
 class ProductPerformance(BaseModel):
     product_id: str
@@ -13,6 +16,7 @@ class ProductPerformance(BaseModel):
     category: str
     units_sold: int
     revenue: float
+
 
 class Sale(BaseModel):
     day: int
@@ -26,6 +30,7 @@ class Sale(BaseModel):
     transaction_timestamp: datetime
     customer_id: str | None = None
 
+
 class Storeworker(BaseModel):
     product_name: str
     category: str
@@ -36,6 +41,7 @@ class Storeworker(BaseModel):
     unit_price: int
     shelf_location: str
     quantity_available: int
+
 
 class StockLevelItem(BaseModel):
     product_id: str
@@ -54,6 +60,7 @@ class StockLevelItem(BaseModel):
     days_since_last_sold: int | None = None
     snapshot_date: date
 
+
 class Result(BaseModel):
     year: int
     month: int
@@ -62,6 +69,7 @@ class Result(BaseModel):
     cost: float
     profit: float
     loss_in_returns: float
+
 
 class SupplyOverview(BaseModel):
     product_id: str
@@ -77,6 +85,7 @@ class SupplyOverview(BaseModel):
     amount_returns: int
     return_loss: float
     total_sold_qty: int
+
 
 class Incoming(BaseModel):
     product_id: str

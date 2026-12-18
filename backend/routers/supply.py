@@ -27,7 +27,7 @@ def get_supply_overview(
             amount_returns,
             return_loss,
             total_sold_qty
-        from {mart('mart_supply1')}
+        from {mart("mart_supply1")}
         where 1=1
     """
     params = []

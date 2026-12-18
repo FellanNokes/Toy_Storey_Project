@@ -12,6 +12,7 @@ STORE = {
 # Stock values are scaled to each product's share of total sales.
 
 # Byggklossar (shelf A)
+# fmt: off
 BUILDING_BLOCKS = [
     {"product_id": "PRD-10001", "product_name": "Brandstation", "category": "Byggklossar", "brand": "LEGO", "age_group": "5-12", "price_sek": 649.0, "unit_cost": 390.0, "start_stock": 155, "reorder_point": 65, "reorder_quantity": 90, "location": "A-01", "popularity_weight": 10},
     {"product_id": "PRD-10002", "product_name": "Polisstation", "category": "Byggklossar", "brand": "LEGO", "age_group": "5-12", "price_sek": 549.0, "unit_cost": 330.0, "start_stock": 140, "reorder_point": 60, "reorder_quantity": 80, "location": "A-02", "popularity_weight": 9},
@@ -29,6 +30,7 @@ BUILDING_BLOCKS = [
 ]
 
 # Sällskapsspel (shelf B)
+# fmt: off
 BOARD_GAMES = [
     {"product_id": "PRD-10006", "product_name": "Monopol Sverige", "category": "Sällskapsspel", "brand": "Hasbro", "age_group": "8+", "price_sek": 349.0, "unit_cost": 190.0, "start_stock": 60, "reorder_point": 25, "reorder_quantity": 35, "location": "B-01", "popularity_weight": 4},
     {"product_id": "PRD-10007", "product_name": "Alfapet", "category": "Sällskapsspel", "brand": "Alga", "age_group": "8+", "price_sek": 299.0, "unit_cost": 160.0, "start_stock": 45, "reorder_point": 20, "reorder_quantity": 25, "location": "B-02", "popularity_weight": 3},
@@ -48,6 +50,7 @@ BOARD_GAMES = [
 ]
 
 # Gosedjur (shelf C)
+# fmt: off
 PLUSH = [
     {"product_id": "PRD-10004", "product_name": "Gosenalle 30 cm", "category": "Gosedjur", "brand": "Teddykompaniet", "age_group": "0-3", "price_sek": 199.0, "unit_cost": 90.0, "start_stock": 95, "reorder_point": 40, "reorder_quantity": 55, "location": "C-01", "popularity_weight": 6},
     {"product_id": "PRD-10005", "product_name": "Kanin Mjukis", "category": "Gosedjur", "brand": "Teddykompaniet", "age_group": "0-3", "price_sek": 149.0, "unit_cost": 65.0, "start_stock": 80, "reorder_point": 35, "reorder_quantity": 45, "location": "C-02", "popularity_weight": 5},
@@ -62,6 +65,7 @@ PLUSH = [
 ]
 
 # Fordon (shelf D)
+# fmt: off
 VEHICLES = [
     {"product_id": "PRD-10009", "product_name": "Radiostyrd bil Turbo", "category": "Fordon", "brand": "Carson", "age_group": "6+", "price_sek": 499.0, "unit_cost": 270.0, "start_stock": 45, "reorder_point": 20, "reorder_quantity": 25, "location": "D-01", "popularity_weight": 3},
     {"product_id": "PRD-10010", "product_name": "Hot Wheels 5-pack", "category": "Fordon", "brand": "Mattel", "age_group": "3+", "price_sek": 129.0, "unit_cost": 60.0, "start_stock": 130, "reorder_point": 55, "reorder_quantity": 75, "location": "D-02", "popularity_weight": 8},
@@ -77,6 +81,7 @@ VEHICLES = [
 ]
 
 # Pyssel (shelf E)
+# fmt: off
 CRAFTS = [
     {"product_id": "PRD-10011", "product_name": "Pärlplattor 3000 st", "category": "Pyssel", "brand": "Hama", "age_group": "5+", "price_sek": 129.0, "unit_cost": 55.0, "start_stock": 110, "reorder_point": 45, "reorder_quantity": 65, "location": "E-01", "popularity_weight": 7},
     {"product_id": "PRD-10012", "product_name": "Modellera 10 färger", "category": "Pyssel", "brand": "Play-Doh", "age_group": "3+", "price_sek": 179.0, "unit_cost": 80.0, "start_stock": 95, "reorder_point": 40, "reorder_quantity": 55, "location": "E-02", "popularity_weight": 6},
@@ -92,6 +97,7 @@ CRAFTS = [
 ]
 
 # Pussel (shelf E)
+# fmt: off
 PUZZLES = [
     {"product_id": "PRD-10015", "product_name": "Pussel 1000 bitar", "category": "Pussel", "brand": "Ravensburger", "age_group": "12+", "price_sek": 189.0, "unit_cost": 85.0, "start_stock": 60, "reorder_point": 25, "reorder_quantity": 35, "location": "E-03", "popularity_weight": 4},
     {"product_id": "PRD-10071", "product_name": "Pussel 500 bitar", "category": "Pussel", "brand": "Ravensburger", "age_group": "10+", "price_sek": 149.0, "unit_cost": 74.0, "start_stock": 60, "reorder_point": 25, "reorder_quantity": 35, "location": "E-13", "popularity_weight": 4},
@@ -103,6 +109,7 @@ PUZZLES = [
 ]
 
 # Dockor (shelf F)
+# fmt: off
 DOLLS = [
     {"product_id": "PRD-10013", "product_name": "Barbie Dreamhouse", "category": "Dockor", "brand": "Mattel", "age_group": "3+", "price_sek": 1999.0, "unit_cost": 1200.0, "start_stock": 15, "reorder_point": 5, "reorder_quantity": 10, "location": "F-01", "popularity_weight": 1},
     {"product_id": "PRD-10014", "product_name": "Barbie Docka", "category": "Dockor", "brand": "Mattel", "age_group": "3+", "price_sek": 249.0, "unit_cost": 120.0, "start_stock": 110, "reorder_point": 45, "reorder_quantity": 65, "location": "F-02", "popularity_weight": 7},
@@ -116,6 +123,7 @@ DOLLS = [
 ]
 
 # Utomhus (shelf G)
+# fmt: off
 OUTDOOR = [
     {"product_id": "PRD-10077", "product_name": "Hinkset Sandlåda", "category": "Utomhus", "brand": "Plasto", "age_group": "1+", "price_sek": 79.0, "unit_cost": 40.0, "start_stock": 60, "reorder_point": 25, "reorder_quantity": 35, "location": "G-01", "popularity_weight": 4},
     {"product_id": "PRD-10078", "product_name": "Vattenpistol", "category": "Utomhus", "brand": "Nerf", "age_group": "6+", "price_sek": 149.0, "unit_cost": 74.0, "start_stock": 45, "reorder_point": 20, "reorder_quantity": 25, "location": "G-02", "popularity_weight": 3},
@@ -130,6 +138,7 @@ OUTDOOR = [
 ]
 
 # Bebis (shelf H)
+# fmt: off
 BABY = [
     {"product_id": "PRD-10087", "product_name": "Skallra Trä", "category": "Bebis", "brand": "BRIO", "age_group": "0+", "price_sek": 99.0, "unit_cost": 50.0, "start_stock": 60, "reorder_point": 25, "reorder_quantity": 35, "location": "H-01", "popularity_weight": 4},
     {"product_id": "PRD-10088", "product_name": "Aktivitetsgym", "category": "Bebis", "brand": "Fisher-Price", "age_group": "0+", "price_sek": 599.0, "unit_cost": 347.0, "start_stock": 35, "reorder_point": 15, "reorder_quantity": 20, "location": "H-02", "popularity_weight": 2},
@@ -141,6 +150,7 @@ BABY = [
 ]
 
 # Rollek (shelf I)
+# fmt: off
 ROLE_PLAY = [
     {"product_id": "PRD-10094", "product_name": "Leksakskök Trä", "category": "Rollek", "brand": "Hape", "age_group": "3+", "price_sek": 1299.0, "unit_cost": 779.0, "start_stock": 15, "reorder_point": 5, "reorder_quantity": 10, "location": "I-01", "popularity_weight": 1},
     {"product_id": "PRD-10095", "product_name": "Läkarväska", "category": "Rollek", "brand": "Micki", "age_group": "3+", "price_sek": 249.0, "unit_cost": 144.0, "start_stock": 45, "reorder_point": 20, "reorder_quantity": 25, "location": "I-02", "popularity_weight": 3},
@@ -152,6 +162,7 @@ ROLE_PLAY = [
 ]
 
 # Vetenskap (shelf J)
+# fmt: off
 SCIENCE = [
     {"product_id": "PRD-10101", "product_name": "Kristallodling", "category": "Vetenskap", "brand": "Kosmos", "age_group": "8+", "price_sek": 199.0, "unit_cost": 100.0, "start_stock": 35, "reorder_point": 15, "reorder_quantity": 20, "location": "J-01", "popularity_weight": 2},
     {"product_id": "PRD-10102", "product_name": "Mikroskop Junior", "category": "Vetenskap", "brand": "Kosmos", "age_group": "8+", "price_sek": 399.0, "unit_cost": 231.0, "start_stock": 15, "reorder_point": 5, "reorder_quantity": 10, "location": "J-02", "popularity_weight": 1},
@@ -159,6 +170,7 @@ SCIENCE = [
     {"product_id": "PRD-10104", "product_name": "Programmerbar Robot", "category": "Vetenskap", "brand": "Kosmos", "age_group": "8+", "price_sek": 899.0, "unit_cost": 539.0, "start_stock": 15, "reorder_point": 5, "reorder_quantity": 10, "location": "J-04", "popularity_weight": 1},
 ]
 
+# fmt: off
 PRODUCTS = [
     *BUILDING_BLOCKS,
     *BOARD_GAMES,

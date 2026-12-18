@@ -19,8 +19,7 @@ with duckdb.connect("data/toystore.duckdb", read_only=True) as con:
 print("\n--- dbt (dev.duckdb) ---")
 with duckdb.connect("data/dev.duckdb", read_only=True) as con:
     tables = con.execute(
-        "select table_schema, table_name from information_schema.tables "
-        "where table_catalog = 'dev' order by 1, 2"
+        "select table_schema, table_name from information_schema.tables where table_catalog = 'dev' order by 1, 2"
     ).fetchall()
     for schema, table in tables:
         count = con.execute(f"select count(*) from {schema}.{table}").fetchone()[0]

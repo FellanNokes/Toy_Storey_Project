@@ -1,16 +1,10 @@
-# macro to generate schema name
-
 {% macro generate_schema_name(custom_schema_name, node) -%}
-
-    {%- set default_schema = target.schema -%}
-    {%- if custom_schema_name is none -%}
-
-        {{ default_schema }}
-
+    {#- Schemas are named as in the model config (staging, warehouse, marts).
+        In CI they get a ci_ prefix, so a pull request never overwrites the shared schemas. -#}
+    {%- set schema = custom_schema_name | trim if custom_schema_name is not none else target.schema -%}
+    {%- if target.name == 'ci' -%}
+        ci_{{ schema }}
     {%- else -%}
-
-        {{ custom_schema_name | trim }}
-
+        {{ schema }}
     {%- endif -%}
-
 {%- endmacro %}

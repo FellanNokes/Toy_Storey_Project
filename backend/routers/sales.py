@@ -12,7 +12,7 @@ def get_sales():
     sql = f"""
         select day, month, year, day_of_week, date, total_amount,
           payment_method, transaction_type, transaction_timestamp, customer_id
-        from {mart('mart_sales')}
+        from {mart("mart_sales")}
         order by transaction_timestamp
     """
     return query(sql)

@@ -31,10 +31,10 @@ def query(sql: str, params: list | None = None) -> list[dict]:
     except ProgrammingError as e:
         # 2003 = object does not exist (mart or schema not built)
         status = 503 if e.errno == 2003 else 500
-        raise HTTPException(status_code=status, detail=f"Snowflake query failed: {e.msg}")
+        raise HTTPException(status_code=status, detail=f"Snowflake query failed: {e.msg}") from e
     except DatabaseError as e:
         get_connection.cache_clear()
-        raise HTTPException(status_code=503, detail=f"Could not connect to Snowflake: {e.msg}")
+        raise HTTPException(status_code=503, detail=f"Could not connect to Snowflake: {e.msg}") from e
 
     # Snowflake returns column names in UPPERCASE, Pydantic models use lowercase
     return [{key.lower(): value for key, value in row.items()} for row in rows]
