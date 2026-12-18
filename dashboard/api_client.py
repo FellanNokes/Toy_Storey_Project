@@ -74,3 +74,9 @@ def get_incoming() -> pd.DataFrame:
     response = httpx.get(f"{API_URL}/inventory/incoming", timeout=10)
     response.raise_for_status()
     return pd.DataFrame(response.json())
+
+
+def get_best_worst_sold() -> pd.DataFrame:
+    response = httpx.get(f"{API_URL}/supply/best_worst_sold", timeout=10)
+    response.raise_for_status()
+    return pd.DataFrame(response.json())
