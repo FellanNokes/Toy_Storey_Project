@@ -15,7 +15,7 @@ TABLE_COLUMNS = {
 
 
 
-def show_header():
+def show_header() -> None:
     st.title("Incoming Deliveries")
     st.info(body="""
     **What can you find here?**
