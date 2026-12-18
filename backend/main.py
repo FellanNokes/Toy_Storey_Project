@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 
-from backend.routers import products, revenue, sales, storeworker, inventory
-from backend.routers import products, revenue, sales, storeworker, result, supply
+from backend.routers import products, revenue, sales, storeworker, inventory, result, supply
 
 app = FastAPI(title="Toy Storey API")
 app.include_router(sales.router)
@@ -14,5 +13,6 @@ app.include_router(supply.router)
 
 
 @app.get("/health")
-def health():
+def health() -> dict:
+    """Liveness check for the platform. Does not touch the database."""
     return {"status": "ok"}
