@@ -9,6 +9,7 @@ def show_header() -> None:
         "stock levels, shelf locations, pricing, and recommended ages."
     )
 
+
 def _filter_base(
     df: pd.DataFrame,
     search_query: str,
@@ -20,15 +21,9 @@ def _filter_base(
 
     if search_query:
         search_mask = (
-            filtered["product_name"]
-            .fillna("")
-            .str.contains(search_query, case=False, regex=False)
-            | filtered["brand"]
-            .fillna("")
-            .str.contains(search_query, case=False, regex=False)
-            | filtered["category"]
-            .fillna("")
-            .str.contains(search_query, case=False, regex=False)
+            filtered["product_name"].fillna("").str.contains(search_query, case=False, regex=False)
+            | filtered["brand"].fillna("").str.contains(search_query, case=False, regex=False)
+            | filtered["category"].fillna("").str.contains(search_query, case=False, regex=False)
         )
         filtered = filtered[search_mask]
 
@@ -37,18 +32,14 @@ def _filter_base(
 
     # Check against None so age 0 still works
     if child_age is not None:
-        filtered = filtered[
-            (filtered["age_min"] <= child_age) & (filtered["age_max"] >= child_age)
-        ]
+        filtered = filtered[(filtered["age_min"] <= child_age) & (filtered["age_max"] >= child_age)]
 
     return filtered
 
 
 def show_filters(df: pd.DataFrame) -> dict:
     with st.container(border=True):
-        search_col, age_col, stock_col = st.columns(
-            [0.55, 0.25, 0.20], vertical_alignment="bottom"
-        )
+        search_col, age_col, stock_col = st.columns([0.55, 0.25, 0.20], vertical_alignment="bottom")
 
         with search_col:
             search_query = st.text_input(
@@ -76,13 +67,9 @@ def show_filters(df: pd.DataFrame) -> dict:
 
         # Remove previously selected values that no longer exist in base_df
         if "sw_categories" in st.session_state:
-            st.session_state["sw_categories"] = [
-                c for c in st.session_state["sw_categories"] if c in base_categories
-            ]
+            st.session_state["sw_categories"] = [c for c in st.session_state["sw_categories"] if c in base_categories]
         if "sw_brands" in st.session_state:
-            st.session_state["sw_brands"] = [
-                b for b in st.session_state["sw_brands"] if b in base_brands
-            ]
+            st.session_state["sw_brands"] = [b for b in st.session_state["sw_brands"] if b in base_brands]
 
         current_brands = st.session_state.get("sw_brands", [])
 
@@ -115,9 +102,7 @@ def show_filters(df: pd.DataFrame) -> dict:
             available_brands = base_brands
 
         if "sw_brands" in st.session_state:
-            st.session_state["sw_brands"] = [
-                b for b in st.session_state["sw_brands"] if b in available_brands
-            ]
+            st.session_state["sw_brands"] = [b for b in st.session_state["sw_brands"] if b in available_brands]
 
         with col_brand:
             selected_brands = st.multiselect(
@@ -196,8 +181,6 @@ def show_inventory_table(df: pd.DataFrame) -> None:
             "age_group": "Age Group",
             "unit_price": st.column_config.NumberColumn("Price", format="%.0f kr"),
             "shelf_location": "Location",
-            "quantity_available": st.column_config.NumberColumn(
-                "In Stock", format="%d pcs"
-            ),
+            "quantity_available": st.column_config.NumberColumn("In Stock", format="%d pcs"),
         },
     )
