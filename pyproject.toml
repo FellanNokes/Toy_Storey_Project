@@ -33,3 +33,6 @@ select = [
     "B",       # bugbear: common bugs
     "UP",      # pyupgrade: modern syntax for 3.13
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"pipeline/data_generation/products.py" = ["E501"]  # one product per line reads like a table

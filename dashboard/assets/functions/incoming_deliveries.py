@@ -1,7 +1,5 @@
-
 import pandas as pd
 import streamlit as st
-
 
 TABLE_COLUMNS = {
     "product_id": "Product ID",
@@ -9,43 +7,36 @@ TABLE_COLUMNS = {
     "brand": "Brand",
     "quantity_on_hand": "Qty on hand",
     "quantity_on_order": "Qty on order",
-    "last_ordered_at": "Last ordered"
+    "last_ordered_at": "Last ordered",
 }
-
-
 
 
 def show_header():
     st.title("Incoming Deliveries")
-    st.info(body="""
+    st.info(
+        body="""
     **What can you find here?**
 
     This dashboard shows you the incoming deliveries. Products, brand, how many and order date.
-    """)
+    """
+    )
+
 
 def show_kpis(df: pd.DataFrame, container) -> None:
     with container:
         kpi_cols = st.columns(4)
 
         with kpi_cols[0]:
-            st.metric(
-                "Amount different products", f"{df['amount_diff_products'].iloc[0]:,.0f}"
-            )
-        
+            st.metric("Amount different products", f"{df['amount_diff_products'].iloc[0]:,.0f}")
+
         with kpi_cols[1]:
-            st.metric(
-                "Amount different brands", f"{df['amount_diff_brands'].iloc[0]:,.0f}"
-            )
-        
+            st.metric("Amount different brands", f"{df['amount_diff_brands'].iloc[0]:,.0f}")
+
         with kpi_cols[2]:
-            st.metric(
-                "Total amount of products", f"{df['total_prod_amount'].iloc[0]:,.0f}"
-            )
-        
+            st.metric("Total amount of products", f"{df['total_prod_amount'].iloc[0]:,.0f}")
+
         with kpi_cols[3]:
-            st.metric(
-                "Cost for incoming deliveries (SEK)", f"{df['cost_inc_deliveries'].iloc[0]:,.0f}"
-            )
+            st.metric("Cost for incoming deliveries (SEK)", f"{df['cost_inc_deliveries'].iloc[0]:,.0f}")
 
 
 def apply_filters(df: pd.DataFrame, filters: dict) -> pd.DataFrame:
@@ -64,7 +55,5 @@ def product_table(df: pd.DataFrame) -> pd.DataFrame:
         table,
         hide_index=True,
         width="stretch",
-        column_config={
-            "Last ordered": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")
-        },
+        column_config={"Last ordered": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")},
     )

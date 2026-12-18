@@ -19,7 +19,7 @@ def differences(clean, dirty, path=""):
         for key in clean.keys() | dirty.keys():
             yield from differences(clean.get(key), dirty.get(key), f"{path}.{key}" if path else key)
     elif isinstance(clean, list) and isinstance(dirty, list) and len(clean) == len(dirty):
-        for i, (c, d) in enumerate(zip(clean, dirty)):
+        for i, (c, d) in enumerate(zip(clean, dirty, strict=True)):
             yield from differences(c, d, f"{path}[{i}]")
     elif clean != dirty:
         yield path, clean, dirty
@@ -33,7 +33,7 @@ def show(title, clean_records, dirty_records, report, id_field):
         return
 
     shown = 0
-    for clean, dirty in zip(clean_records, dirty_records):
+    for clean, dirty in zip(clean_records, dirty_records, strict=True):
         diffs = list(differences(clean, dirty))
         if diffs and shown < EXAMPLES:
             for path, before, after in diffs:
