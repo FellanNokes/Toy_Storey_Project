@@ -236,8 +236,9 @@ data/
 **/.dlt/secrets.toml
 
 # Terraform
-infra/.terraform/
+**/.terraform/
 *.tfstate
 *.tfstate.*
-infra/terraform.tfvars
-infra/backend.hcl
+*.tfvars
+**/backend.hcl
+crash.log

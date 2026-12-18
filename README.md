@@ -16,6 +16,7 @@ Install all dependencies from the project root:
 ```bash
 uv sync
 ```
+uv run pre-commit install   # runs ruff, gitleaks and whitespace checks on every commit
 
 All commands below are run from the project root unless stated otherwise.
 

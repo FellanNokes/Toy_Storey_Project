@@ -6,14 +6,14 @@ Table fct_inventory_snapshot {
 
   // Degenerate dimensions / descriptive attributes
   snapshot_timestamp DATETIME [not null]
-  shelf_location VARCHAR 
+  shelf_location VARCHAR
   stock_status VARCHAR [not null]
-  last_sold_at DATETIME 
-  last_restocked_at DATETIME 
+  last_sold_at DATETIME
+  last_restocked_at DATETIME
 
   // Measures: quantities
   quantity_on_hand INTEGER [not null]
-  quantity_reserved INTEGER 
+  quantity_reserved INTEGER
   quantity_available INTEGER [not null]
   quantity_on_order INTEGER [not null]
   start_stock INTEGER [not null]
@@ -34,9 +34,9 @@ Table fct_sales {
   date_id VARCHAR [not null, ref:> dim_date.date_id]
   store_id VARCHAR [not null, ref:> dim_store.store_id]
   product_id VARCHAR [not null, ref:> dim_product.product_id]
-  customer_id VARCHAR 
+  customer_id VARCHAR
   employee_id VARCHAR [not null]
-  campaign_code VARCHAR 
+  campaign_code VARCHAR
   register_id VARCHAR [not null]
 
   // Descriptive attributes
@@ -47,7 +47,7 @@ Table fct_sales {
   // Measures
   quantity INTEGER [not null]
   unit_price FLOAT [not null]
-  discount_amount FLOAT 
+  discount_amount FLOAT
   vat_rate FLOAT [not null]
   vat_amount FLOAT [not null]
   line_total FLOAT [not null] // amount SEK of line
@@ -57,10 +57,10 @@ Table fct_sales {
 Table dim_product {
   product_id VARCHAR [not null, primary key]
   product_name VARCHAR [not null]
-  category VARCHAR 
+  category VARCHAR
   brand VARCHAR [not null]
-  age_group VARCHAR 
-  start_stock INTEGER 
+  age_group VARCHAR
+  start_stock INTEGER
   reorder_point INTEGER [not null]
   reorder_quantity INTEGER [not null]
 }

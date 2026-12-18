@@ -32,7 +32,7 @@ models:
   dbt_core:
     +materialized: table
 
-    src: 
+    src:
       +materialized: ephemeral
       +schema: staging
 
