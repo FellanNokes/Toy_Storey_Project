@@ -38,6 +38,7 @@ UNKNOWN_PRODUCT_ID = "PRD-99999"
 
 # ---------- Helpers ----------
 
+
 def random_item(record: dict, rng: random.Random) -> dict | None:
     """Return a random line in the record's items, or None if it has none."""
     items = record.get("items") or []
@@ -58,15 +59,16 @@ def messy_product_id(product_id: str, rng: random.Random) -> str:
 def price_as_text(value: float, rng: random.Random) -> str:
     """Return a price as text in a format a person might type."""
     formats = [
-        lambda v: f"{v:.2f}".replace(".", ","),   # 349,00
-        lambda v: f"{v:.2f} kr",                  # 349.00 kr
-        lambda v: f"{v:.0f}:-",                   # 349:-
-        lambda v: f"SEK {v:.2f}",                 # SEK 349.00
+        lambda v: f"{v:.2f}".replace(".", ","),  # 349,00
+        lambda v: f"{v:.2f} kr",  # 349.00 kr
+        lambda v: f"{v:.0f}:-",  # 349:-
+        lambda v: f"SEK {v:.2f}",  # SEK 349.00
     ]
     return rng.choice(formats)(value)
 
 
 # ---------- Sales dirt ----------
+
 
 def timestamp_format(record: dict, rng: random.Random) -> list[dict]:
     ts = datetime.fromisoformat(record["transaction_timestamp"])
@@ -146,6 +148,7 @@ SALES_DIRT: dict[str, tuple[DirtFunction, float]] = {
 
 # ---------- Inventory dirt ----------
 
+
 def inventory_product_id_format(record: dict, rng: random.Random) -> list[dict]:
     item = random_item(record, rng)
     if item is not None:
@@ -157,11 +160,13 @@ def stock_status_variant(record: dict, rng: random.Random) -> list[dict]:
     item = random_item(record, rng)
     if item is not None:
         status = item["stock_status"]
-        item["stock_status"] = rng.choice([
-            status.upper(),
-            status.replace("_", " ").title(),
-            status.replace("_", "-"),
-        ])
+        item["stock_status"] = rng.choice(
+            [
+                status.upper(),
+                status.replace("_", " ").title(),
+                status.replace("_", "-"),
+            ]
+        )
     return [record]
 
 
@@ -189,6 +194,7 @@ INVENTORY_DIRT: dict[str, tuple[DirtFunction, float]] = {
 
 
 # ---------- Main function ----------
+
 
 def dirty_data_enabled() -> bool:
     """False when DIRTY_DATA is set to off, false or 0."""

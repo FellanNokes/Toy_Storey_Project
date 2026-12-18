@@ -1,15 +1,12 @@
 import streamlit as st
 from api_client import get_incoming
-from assets.functions.incoming_deliveries import (
-    show_header,
-    show_kpis,
-    apply_filters,
-    product_table
-)
+from assets.functions.incoming_deliveries import apply_filters, product_table, show_header, show_kpis
+
 
 @st.cache_data
 def get_data():
     return get_incoming()
+
 
 df = get_data()
 
@@ -33,13 +30,6 @@ def layout_result():
     show_kpis(df, kpi_area)
     product_table(df_filtered)
 
+
 if __name__ == "__main__":
     layout_result()
-
-
-
-
-
-
-
-

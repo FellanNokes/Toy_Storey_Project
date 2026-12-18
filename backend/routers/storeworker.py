@@ -1,13 +1,16 @@
 from fastapi import APIRouter
- 
+
 from backend.db import mart, query
 from backend.schemas import Storeworker
- 
+
 router = APIRouter(prefix="/storeworker", tags=["storeworker"])
- 
- 
+
+
 @router.get("/", response_model=list[Storeworker])
-def get_storeworker_inventory(category: str | None = None, brand: str | None = None,):
+def get_storeworker_inventory(
+    category: str | None = None,
+    brand: str | None = None,
+):
     sql = f"""
         select
             product_name,
@@ -19,7 +22,7 @@ def get_storeworker_inventory(category: str | None = None, brand: str | None = N
             unit_price,
             shelf_location,
             quantity_available
-        from {mart('mart_storeworker')}
+        from {mart("mart_storeworker")}
         where 1=1
     """
     params = []

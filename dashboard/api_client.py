@@ -1,4 +1,4 @@
-import os 
+import os
 
 import httpx
 import pandas as pd
@@ -28,17 +28,18 @@ def get_sales() -> pd.DataFrame:
     response.raise_for_status()
     df = pd.DataFrame(response.json())
     df["date"] = pd.to_datetime(df["date"])
-    df["transaction_timestamp"] = (
-        pd.to_datetime(df["transaction_timestamp"], utc=True)
-        .dt.tz_convert("Europe/Stockholm")
+    df["transaction_timestamp"] = pd.to_datetime(df["transaction_timestamp"], utc=True).dt.tz_convert(
+        "Europe/Stockholm"
     )
     return df
+
 
 def get_storeworker() -> pd.DataFrame:
     """Fetch inventory data for storeworker from the API."""
     response = httpx.get(f"{API_URL}/storeworker/", timeout=10)
     response.raise_for_status()
     return pd.DataFrame(response.json())
+
 
 def get_stocklevel() -> pd.DataFrame:
     """Fetch the latest stock level per product from the API."""
@@ -50,11 +51,13 @@ def get_stocklevel() -> pd.DataFrame:
     df["snapshot_date"] = pd.to_datetime(df["snapshot_date"])
     return df
 
+
 def get_result() -> pd.DataFrame:
     """Fetch result data from the API."""
     response = httpx.get(f"{API_URL}/result", timeout=10)
     response.raise_for_status()
     return pd.DataFrame(response.json())
+
 
 def get_supply() -> pd.DataFrame:
     """Fetch supply and returns data from the API."""
@@ -65,6 +68,7 @@ def get_supply() -> pd.DataFrame:
         if col in df.columns:
             df[col] = pd.to_datetime(df[col], errors="coerce")
     return df
+
 
 def get_incoming() -> pd.DataFrame:
     response = httpx.get(f"{API_URL}/inventory/incoming", timeout=10)

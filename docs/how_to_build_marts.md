@@ -28,18 +28,18 @@ In `backend/routers/<area>.py`:
  
 ```python
 from fastapi import APIRouter
- 
+
 from backend.db import mart, query
 from backend.schemas import ReorderItem
- 
+
 router = APIRouter(prefix="/inventory", tags=["inventory"])
- 
- 
+
+
 @router.get("/reorder", response_model=list[ReorderItem])
 def get_reorder():
     sql = f"""
         select product_id, product_name, quantity_available, reorder_point
-        from {mart('mart_reorder')}
+        from {mart("mart_reorder")}
     """
     return query(sql)
 ```

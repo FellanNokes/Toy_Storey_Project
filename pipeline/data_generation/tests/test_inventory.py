@@ -1,9 +1,9 @@
 import copy
 from collections import defaultdict
 from datetime import date
+from itertools import pairwise
 
 import pytest
-
 from inventory import SUPPLY_STOPS, simulate_inventory
 from products import get_products
 from sales import generate_month
@@ -35,9 +35,7 @@ def test_no_more_sold_than_in_stock(simulated):
     """Per day and product: sold <= morning stock + returned that day."""
     snapshots, transactions = simulated
     morning = {
-        (s["snapshot_timestamp"][:10], i["product_id"]): i["quantity_on_hand"]
-        for s in snapshots
-        for i in s["items"]
+        (s["snapshot_timestamp"][:10], i["product_id"]): i["quantity_on_hand"] for s in snapshots for i in s["items"]
     }
     sold = defaultdict(int)
     returned = defaultdict(int)
@@ -93,7 +91,7 @@ def test_supply_stop(product_id, simulated):
 def test_order_placed_2_to_5_days_before_restock(simulated):
     """When a product is restocked, the order it came from was placed 2-5 days earlier."""
     snapshots, _ = simulated
-    for before, after in zip(snapshots, snapshots[1:]):
+    for before, after in pairwise(snapshots):
         previous = {i["product_id"]: i for i in before["items"]}
         for item in after["items"]:
             restocked = item["last_restocked_at"]

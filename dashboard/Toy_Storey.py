@@ -1,5 +1,4 @@
 import streamlit as st
-from pathlib import Path
 from api_client import get_sales
 
 
@@ -7,28 +6,28 @@ from api_client import get_sales
 def get_data():
     return get_sales()
 
-df = get_data()
 
+df = get_data()
 
 
 def layout_home_page():
     st.title("Welcome to Toy Storey overview")
-    st.info(body="""
+    st.info(
+        body="""
     **What can you find here?**
 
-    This dashboard shows you statistics in sales och inventory and can help 
+    This dashboard shows you statistics in sales and inventory and can help
     decision making when ordering new products.
-    """)
+    """
+    )
 
     unique_methods = df["payment_method"].dropna().unique().tolist()
-    nr_of_methods = len(unique_methods)
-    checkbox_col = st.columns(nr_of_methods)
+    checkbox_cols = st.columns(len(unique_methods))
     selected_methods = []
 
-    for method in unique_methods:
-        with checkbox_col[unique_methods.index(method)]:
-            is_checked = st.checkbox(label=method, value=True)
-            if is_checked:
+    for col, method in zip(checkbox_cols, unique_methods, strict=True):
+        with col:
+            if st.checkbox(label=method, value=True):
                 selected_methods.append(method)
 
     if selected_methods:
@@ -55,30 +54,43 @@ def layout_home_page():
         with st.container(border=True):
             st.metric(label="Nr of Customers", value=filtered_df["customer_id"].nunique())
 
+    top_customers = (
+        filtered_df.groupby("customer_id", as_index=False)
+        .agg({"total_amount": "sum"})
+        .sort_values(by="total_amount", ascending=False)
+        .head(10)
+    )
     with st.container(border=True):
         st.subheader("Sales top 10 by customer")
         st.bar_chart(
-            filtered_df.groupby("customer_id", as_index=False).agg({"total_amount": "sum"}).sort_values(by="total_amount", ascending=False).head(10),
+            top_customers,
             x="customer_id",
             x_label="Customer ID",
             y="total_amount",
             y_label="Total Amount",
             use_container_width=True,
-            sort=False)
+            sort=False,
+        )
 
+    sales_per_method = (
+        filtered_df.groupby("payment_method", as_index=False)
+        .agg({"total_amount": "count"})
+        .sort_values(by="total_amount", ascending=False)
+    )
     with st.container(border=True):
         st.subheader("Payment method distribution")
         st.bar_chart(
-            filtered_df.groupby("payment_method", as_index=False).agg({"total_amount": "count"}).sort_values(by="total_amount", ascending=False),
+            sales_per_method,
             x="payment_method",
             x_label="Payment Method",
             y="total_amount",
-        y_label="Total Amount",
-        use_container_width=True,
-        sort=False
-    )
+            y_label="Nr of Sales",
+            use_container_width=True,
+            sort=False,
+        )
 
     st.dataframe(filtered_df)
+
 
 if __name__ == "__main__":
     layout_home_page()

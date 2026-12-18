@@ -1,17 +1,19 @@
 import streamlit as st
 from api_client import get_result
 from assets.functions.result import (
-    show_header,
-    choose_granularity,
-    choose_amount,
-    show_kpis,
+    build_chart,
     build_plot_data,
-    build_chart
+    choose_amount,
+    choose_granularity,
+    show_header,
+    show_kpis,
 )
+
 
 @st.cache_data
 def get_data():
     return get_result()
+
 
 df = get_data()
 
@@ -33,8 +35,7 @@ def layout_result():
     show_kpis(df_plot, kpi_area)
 
     chart = build_chart(df_plot)
-    st.altair_chart(chart, use_container_width=True)    
-
+    st.altair_chart(chart, use_container_width=True)
 
 
 if __name__ == "__main__":
