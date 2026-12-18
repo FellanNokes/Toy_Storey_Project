@@ -19,6 +19,7 @@ select
     p.product_name,
     p.category,
     p.brand,
+    year(s.transaction_timestamp) as year,
     coalesce(i.quantity_on_hand, 0) as quantity_on_hand,
     coalesce(i.quantity_on_order, 0) as quantity_on_order,
     coalesce(i.reorder_point, p.reorder_point, 0) as reorder_point,
