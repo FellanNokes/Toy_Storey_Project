@@ -19,6 +19,9 @@ DBT_DIR = PIPELINE_DIR / "dbt_core"
 QUERY_FILE = DBT_DIR / "analyses" / "cleaning_metrics.sql"
 OUTPUT_DIR = PIPELINE_DIR / "data"  # gitignored
 
+# Metrics that are hashes: only equal or not equal is meaningful, not the size of the difference
+FINGERPRINT_METRICS = {"receipts_per_date_fingerprint"}
+
 
 def output_file(label: str) -> Path:
     return OUTPUT_DIR / f"metrics_{label}.csv"
@@ -65,15 +68,24 @@ def load(label: str) -> dict[str, float]:
         return {row["metric"]: float(row["value"]) for row in csv.DictReader(f)}
 
 
+def format_row(metric: str, clean_value: float, dirty_value: float) -> str:
+    """One line of the comparison table."""
+    diff = dirty_value - clean_value
+    flag = "" if diff == 0 else "  <--"
+
+    if metric in FINGERPRINT_METRICS:
+        result = "same" if diff == 0 else "differs"
+        return f"{metric:<32}{'':>16}{'':>16}{result:>14}{'':>9}{flag}"
+
+    pct = f"{diff / clean_value * 100:.2f}%" if clean_value else "n/a"
+    return f"{metric:<32}{clean_value:>16,.2f}{dirty_value:>16,.2f}{diff:>14,.2f}{pct:>9}{flag}"
+
+
 def compare() -> None:
     clean, dirty = load("clean"), load("dirty")
-    print(f"{'metric':<22}{'clean':>16}{'dirty':>16}{'diff':>14}{'diff %':>9}")
+    print(f"{'metric':<32}{'clean':>16}{'dirty':>16}{'diff':>14}{'diff %':>9}")
     for metric, clean_value in clean.items():
-        dirty_value = dirty.get(metric, 0.0)
-        diff = dirty_value - clean_value
-        pct = diff / clean_value * 100 if clean_value else 0.0
-        flag = "" if diff == 0 else "  <--"
-        print(f"{metric:<22}{clean_value:>16,.2f}{dirty_value:>16,.2f}{diff:>14,.2f}{pct:>8.2f}%{flag}")
+        print(format_row(metric, clean_value, dirty.get(metric, 0.0)))
 
 
 if __name__ == "__main__":
