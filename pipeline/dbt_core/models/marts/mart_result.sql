@@ -14,8 +14,8 @@ select
     sum(s.line_total) AS revenue,
     sum(abs(s.quantity) * i.unit_cost) AS cost,
     sum(s.line_total) - sum(abs(s.quantity) * i.unit_cost) AS profit,
-    sum(CASE WHEN s.transaction_type = 'return'
-        THEN abs(s.quantity) * i.unit_cost ELSE 0 END) AS loss_in_returns,
+    sum(CASE WHEN lower(s.transaction_type) = 'return'
+        THEN abs(s.line_total) ELSE 0 END) AS loss_in_returns,
     CASE
         WHEN d.month <= 3 THEN 'first_quarter'
         WHEN d.month <= 6 THEN 'second_quarter'
