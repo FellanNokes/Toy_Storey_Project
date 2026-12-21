@@ -3,21 +3,26 @@ with stg_sales as (select * from {{ source('sales_data', 'sales') }}),
 parsed as (
     select
         *,
-        -- Text timestamps have no time zone. They are Stockholm local time, not the session's time zone.
-        try_to_timestamp_ntz(
-            {{ optional_column(source('sales_data', 'sales'), 'transaction_timestamp__v_text') }},
-            'DD/MM/YYYY HH24:MI'
-        ) as text_timestamp_local
+        -- Normal case from the register: ISO 8601 with a time zone offset
+        try_to_timestamp_tz(transaction_timestamp, 'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') as ts_with_offset,
+        -- No offset: Stockholm local time, in one of the other formats the registers send
+        coalesce(
+            try_to_timestamp_ntz(transaction_timestamp, 'YYYY-MM-DD"T"HH24:MI:SS'),
+            try_to_timestamp_ntz(transaction_timestamp, 'YYYY-MM-DD HH24:MI:SS'),
+            try_to_timestamp_ntz(transaction_timestamp, 'YYYYMMDD"T"HH24MISS'),
+            try_to_timestamp_ntz(transaction_timestamp, 'DD/MM/YYYY HH24:MI')
+        ) as ts_local
     from stg_sales
 )
 
 select
     transaction_id,
     coalesce(
-        transaction_timestamp,
+        ts_with_offset,
+        -- Build the timestamp in Stockholm time, not the session's time zone
         timestamp_tz_from_parts(
-            year(text_timestamp_local), month(text_timestamp_local), day(text_timestamp_local),
-            hour(text_timestamp_local), minute(text_timestamp_local), second(text_timestamp_local),
+            year(ts_local), month(ts_local), day(ts_local),
+            hour(ts_local), minute(ts_local), second(ts_local),
             0, 'Europe/Stockholm'
         )
     ) as transaction_timestamp,
