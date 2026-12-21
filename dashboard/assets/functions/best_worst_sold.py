@@ -60,11 +60,7 @@ def apply_filters(df: pd.DataFrame, filters: dict) -> pd.DataFrame:
 def worst_sold_filter(df: pd.DataFrame) -> pd.DataFrame:
     show_worst_sold = st.checkbox("Show worst sold products", value=False)
     if show_worst_sold:
-        mask = (
-            (df["sold_last_month"] < df["sold_prev_month"])
-            | (df["sold_last_month"] == 0)
-        )
-        return df[mask]
+        return df.nsmallest(10, "amount_sold")
     return df
 
 

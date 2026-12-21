@@ -23,7 +23,7 @@ def layout_result():
 
     kpi_area = st.container()
 
-    categories = st.multiselect("Category", df["category"].dropna().unique())
+    categories = st.multiselect("Category", sorted(df["category"].dropna().unique()))
     filters = {"categories": categories}
     
     df_filtered = apply_filters(df, filters)

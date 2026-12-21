@@ -20,9 +20,9 @@ def layout_result():
 
     col1, col2 = st.columns(2)
     with col1:
-        categories = st.multiselect("Category", df["category"].dropna().unique())
+        categories = st.multiselect("Category", sorted(df["category"].dropna().unique()))
     with col2:
-        brands = st.multiselect("Brand", df["brand"].dropna().unique())
+        brands = st.multiselect("Brand", sorted(df["brand"].dropna().unique()))
 
     filters = {"categories": categories, "brands": brands}
     df_filtered = apply_filters(df, filters)
