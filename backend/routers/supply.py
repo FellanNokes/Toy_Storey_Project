@@ -1,12 +1,12 @@
 from fastapi import APIRouter
 
 from backend.db import mart, query
-from backend.schemas import SupplyOverview
+from backend.schemas import BestWorstSold, SupplyOverview
 
 router = APIRouter(prefix="/supply", tags=["supply"])
 
 
-@router.get("/", response_model=list[SupplyOverview])
+@router.get("", response_model=list[SupplyOverview])
 def get_supply_overview(
     category: str | None = None,
     brand: str | None = None,
@@ -45,3 +45,22 @@ def get_supply_overview(
         params.append(year)
 
     return query(sql, params)
+
+
+@router.get("/best_worst_sold", response_model=list[BestWorstSold])
+def get_best_worst_sold():
+    """Best and worst sold products."""
+    sql = f"""
+        select
+            product_id,
+            product_name,
+            category,
+            brand,
+            last_restocked_at,
+            amount_sold,
+            revenue,
+            sold_last_month,
+            sold_prev_month
+        from {mart("mart_supply2")}
+    """
+    return query(sql)

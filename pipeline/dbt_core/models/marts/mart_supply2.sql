@@ -27,16 +27,16 @@ select
     i.last_restocked_at,
     coalesce(sum(case when lower(s.transaction_type) = 'sale' then abs(s.quantity) else 0 end), 0) as amount_sold,
     round(coalesce(sum(case when lower(s.transaction_type) = 'sale' then s.line_total else 0 end), 0), 2) as revenue,
-    coalesce(sum(case
+    cast(coalesce(sum(case
         when lower(s.transaction_type) = 'sale'
             and date_trunc('month', s.transaction_timestamp) = lm.month_start
         then abs(s.quantity) else 0
-    end), 0) as sold_last_month,
-    coalesce(sum(case
+    end), 0) as int) as sold_last_month,
+    cast(coalesce(sum(case
         when lower(s.transaction_type) = 'sale'
             and date_trunc('month', s.transaction_timestamp) = dateadd(month, -1, lm.month_start)
         then abs(s.quantity) else 0
-    end), 0) as sold_prev_month
+    end), 0) as int) as sold_prev_month
 from products p
 cross join latest_month lm
 left join inventory i

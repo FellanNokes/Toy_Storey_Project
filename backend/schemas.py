@@ -100,3 +100,15 @@ class Incoming(BaseModel):
     amount_diff_brands: int
     total_prod_amount: float
     cost_inc_deliveries: float
+
+
+class BestWorstSold(BaseModel):
+    product_id: str
+    product_name: str
+    category: str
+    brand: str
+    last_restocked_at: datetime | None
+    amount_sold: int
+    revenue: float
+    sold_last_month: int
+    sold_prev_month: int
