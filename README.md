@@ -1,214 +1,146 @@
-# Toy_Storey_Project
+# Toy Storey 🧸
 
-End-to-end data pipeline for a fictional toy store: generated sales and inventory data is loaded with dlt, transformed with dbt and served through a FastAPI backend to a Streamlit dashboard.
+An end-to-end data platform for a fictional toy store in Stockholm. Register and inventory data flows from a simulated source system,
+through a cleaned and tested data warehouse in Snowflake, to a dashboard where store staff can see what is selling, what is running out and what is on its way.
 
-```
-data_generation  →  data/*.jsonl  →  dlt  →  toystore.duckdb (raw)  →  dbt  →  dev.duckdb (marts)  →  FastAPI  →  Streamlit
-```
+Built as a degree project (examensarbete) in Data Engineering at STI, 2026.
 
-## Prerequisites
+## Why
 
-- [uv](https://docs.astral.sh/uv/)
-- Python 3.13 (installed automatically by uv)
+Most course projects start with a clean CSV. Real data does not look like that. A store's register system sends receipts with
+prices typed as text, product ids written three different ways and timestamps in whatever format the till happens to use.
+Inventory runs out the week before Christmas, suppliers miss deliveries, and the people who need the numbers are not analysts:
+they are a store manager, a supply manager and the staff on the floor.
 
-Install all dependencies from the project root:
+We wanted to build the whole chain the way it would be built at a real company:
 
-```bash
-uv sync
-```
-uv run pre-commit install   # runs ruff, gitleaks and whitespace checks on every commit
+- **A source we do not control.** A generator acts as the store's register and inventory system, including dirty data, seasons, holidays and stock that sells out
+- **A warehouse we can trust.** Cleaning happens in one place, every model is tested, and we can prove the cleaning works by comparing a clean and a dirty run
+- **Answers for real roles.** Each dashboard page answers one question for one person, served through an API so the dashboard never touches the database
+- **Production habits.** Containers, infrastructure as code, CI on every pull request, automatic deploys and least-privilege access everywhere
 
-All commands below are run from the project root unless stated otherwise.
+## Architecture
 
-## Configure the dbt profile
-
-dbt uses a file called `profiles.yml` to know how to connect to the database. These files often contain credentials and are therefore normally not committed to Git. This project uses DuckDB, so no passwords are needed. You only need to do this once.
-
-### Find or create the file
-
-By default, dbt looks for `profiles.yml` in `~/.dbt/` (your home directory). If a `profiles.yml` exists in the project folder, dbt uses that one first.
-
-Open the file in your editor of choice, for example:
-
-```bash
-code ~/.dbt/profiles.yml
+```mermaid
+flowchart LR
+    gen["Data generator<br/>(register + inventory)"] -->|JSON Lines| dlt["dlt<br/>ingestion"]
+    dlt -->|raw| sf[("Snowflake")]
+    sf --> dbt["dbt<br/>src → fct/dim → marts"]
+    dbt --> sf
+    sf -->|marts only| api["FastAPI<br/>backend"]
+    api --> dash["Streamlit<br/>dashboard"]
 ```
 
-If the file or folder doesn't exist, create them:
+| Layer | Tool | Why this tool |
+|---|---|---|
+| Source | Python, Faker | Full control over seasons, holidays, stock and dirty data, and the same output every run |
+| Ingestion | dlt | Schema inference, nested JSON to tables, and it keeps wrongly typed values instead of failing |
+| Warehouse | Snowflake | Separate compute and storage, role-based access, what many Swedish companies use |
+| Transformation | dbt | SQL in version control, tests next to the models, lineage between layers |
+| API | FastAPI + Pydantic | Typed contract between data and frontend, the dashboard never sees credentials |
+| Dashboard | Streamlit | Fast to build, Python all the way |
+| Packaging | uv workspaces, Docker | One lock file for the whole repo, one image per service |
+| Infrastructure | Terraform, Azure Container Apps | Everything reproducible from code, scales to zero when nobody uses it |
+| CI/CD | GitHub Actions, pre-commit | Lint, tests, dbt and Docker builds on every PR, automatic deploy on merge |
 
-```bash
-mkdir -p ~/.dbt
-touch ~/.dbt/profiles.yml
-```
+## The dashboard
 
-### Add the following content
+| Page | For | Answers |
+|---|---|---|
+| Stock level | Store manager | What is out of stock, low or overstocked right now? |
+| Incoming deliveries | Store manager | What is ordered, how much and what does it cost? |
+| Supply | Supply manager | What sells, what is returned, and how does it compare to last month? |
+| Revenue / cost / profit | Owner | How is the store doing per year, quarter and month? |
+| Store worker | Staff on the floor | Where is a product, what does it cost and how many are left? |
 
-```yaml
-dbt_toy_store:
-  target: dev
-  outputs:
-    dev:
-      type: duckdb
-      path: '../data/dev.duckdb'
-      attach:
-        - path: '../data/toystore.duckdb'
-          alias: toystore
-          read_only: true
-```
+## Repository
 
-The paths are relative to the folder dbt is run from, so **always run dbt from `dbt_core/`**. `run_pipeline.py` does this automatically.
-
-### Verify
-
-```bash
-cd dbt_core
-uv run dbt debug
-cd ..
-```
-
-All checks should show `OK`.
+| Folder | What | Read more |
+|---|---|---|
+| `pipeline/` | Data generator, dlt ingestion and the dbt project | [pipeline/README.md](pipeline/README.md) |
+| `pipeline/data_generation/` | How the data is generated and how to change it | [data_generation/README.md](pipeline/data_generation/README.md) |
+| `backend/` | FastAPI, one endpoint per mart | |
+| `dashboard/` | Streamlit, one page per role | |
+| `infra/` | Terraform for Azure and how to deploy | [infra/README.md](infra/README.md) |
+| `infra/bootstrap/` | Long-lived identity for GitHub Actions | [infra/bootstrap/README.md](infra/bootstrap/README.md) |
+| `snowflake/` | Database, warehouse and role setup | |
+| `docs/` | Data model and how to build a new mart | [docs/how_to_build_marts.md](docs/how_to_build_marts.md) |
+| `EDA/` | Exploratory notebooks | |
 
 ## Quick start
 
+Requires [uv](https://docs.astral.sh/uv/), Docker and access to the Snowflake account.
+
 ```bash
-uv run python run_pipeline.py                       # generate data, load with dlt, install dbt packages, build with dbt
-uv run python check_data.py                         # verify row counts in each layer
-uv run uvicorn backend.main:app --reload            # terminal 1: API
-uv run streamlit run dashboard/Toy_Storey.py        # terminal 2: dashboard
+uv sync --all-packages
+uv run pre-commit install      # ruff, gitleaks and whitespace checks on every commit
+cp .env_example .env           # Snowflake credentials for the backend
 ```
 
-- API docs: http://localhost:8000/docs
+Build the data (see [pipeline/README.md](pipeline/README.md) for the dlt and dbt setup):
+```bash
+uv run python pipeline/run_pipeline.py --clean
+```
+
+Run the app:
+```bash
+docker compose up --build
+```
 - Dashboard: http://localhost:8501
+- API docs: http://localhost:8000/docs
 
-`run_pipeline.py` runs steps 1–3 below in order and stops on the first step that fails. The next section explains each step and how to run them one by one.
+Deploying to Azure: [infra/README.md](infra/README.md).
 
-## Step by step
+## How we work
 
-### 1. Generate data
+- **Branches and pull requests.** `main` is protected, every change goes through a PR with review
+- **CI on every PR.** Ruff, pytest, `dbt build` in separate `ci_*` schemas, Docker builds, Terraform validate and secret scanning
+- **CD on merge.** Changed services are built, pushed to ACR and rolled out, and the workflow waits for a healthy revision
+- **Least privilege.** Separate Snowflake users for loading, CI and the backend (read `marts` only). Azure uses managed identities and OIDC, no passwords in GitHub
 
-To change how the data looks (time period, seasons, holidays, product popularity), see [data_generation/README.md](data_generation/README.md).
+## Data quality
 
-The generator acts as the store's register and inventory system. It writes one year of sales and daily inventory snapshots as JSON Lines, plus the product catalogue as CSV.
+The source can produce dirty data on purpose. The `src` layer cleans it, dbt tests check the result, and a comparison between
+a clean and a dirty run shows the cleaning gives the same numbers. Values that cannot be recovered are marked `unknown` instead of guessed.
+Details and results: [pipeline/README.md#cleaning](pipeline/README.md#cleaning).
 
-```bash
-cd data_generation
-uv run create_data.py
-cd ..
-```
+## From this project to a real store
 
-Check that these exist:
+Everything except the source is built the way it would be in production. To use it for a real retailer:
 
-- `data/products.csv`
-- `data/sales/sales_YYYY_MM.jsonl` (12 files)
-- `data/inventory/inventory_YYYY_MM.jsonl` (12 files)
-
-The same seed is used every time, so the output is identical on every run.
-
-### 2. Load raw data with dlt
-
-dlt reads the files and loads them as-is into `data/toystore.duckdb`, in the schema `raw`.
-
-```bash
-uv run python ingestion/pipeline.py
-```
-
-The first run creates `data/toystore.duckdb`. dlt prints a summary ending with `LOADED and contains no failed jobs`.
-
-Verify the tables:
-
-```bash
-uv run python check_data.py
-```
-
-You should see these tables in the `raw` schema:
-
-| Table | Content |
+| Here | In a real company |
 |---|---|
-| `products` | Product catalogue |
-| `sales` | One row per receipt |
-| `sales__items` | One row per receipt line, linked to `sales` via `_dlt_parent_id` → `_dlt_id` |
-| `inventory` | One row per daily snapshot, store details flattened to `store__*` |
-| `inventory__items` | One row per product and snapshot, linked to `inventory` via `_dlt_parent_id` → `_dlt_id` |
+| Generator writes JSON Lines | Exports or an API from the POS and ERP system (dlt has sources for REST APIs and databases) |
+| Full reload of all data every run | Incremental loading with `merge` on new receipts and snapshots |
+| Run by hand or with Docker | Scheduled with an orchestrator (e.g. Dagster or Airflow), or a Container Apps Job |
+| One store | `store_id` already exists in every table, so more stores are more rows, not a new model |
+| Supplier stops simulated in the generator | Real supplier and delivery data joined on product id |
+| Dirty data from a generator | Same cleaning layer, plus alerts when the share of `unknown` grows |
 
-dlt also creates `_dlt_*` tables for its own bookkeeping. Leave them as they are.
+The patterns are the same for any business with transactions and stock: e-commerce, pharmacies, grocery stores or spare parts.
 
-`sales` and `inventory` use `merge` on `transaction_id` and `snapshot_id`, and `products` uses `replace`. Running the pipeline again does not create duplicates.
+## Limitations and next steps
 
-### 3. Transform with dbt
+- The pipeline runs on demand, not on a schedule
+- Data is fully reloaded each run, which does not scale to years of real transactions
+- The Container Apps environment is created with the Azure CLI, since Terraform creates an express environment in our subscription (see [infra/README.md](infra/README.md))
+- Everyone shares one Snowflake database for development. Separate dev schemas per person would avoid overwriting each other
 
-dbt reads the raw tables from `toystore.duckdb` (attached read-only) and writes staging, warehouse and mart models to `data/dev.duckdb`. Make sure the [dbt profile](#configure-the-dbt-profile) is set up first.
+## How the project was built
 
-From `dbt_core/`, install the dbt packages (needed after cloning and when `packages.yml` changes) and build:
+The project was built in four sprints, with every change as a pull request (120+ merged).
 
-```bash
-cd dbt_core
-uv run dbt deps
-uv run dbt build
-cd ..
-```
-
-`dbt build` runs all models and tests. The result ends up in `data/dev.duckdb`:
-
-| Schema | Content |
+| Phase | What was built |
 |---|---|
-| `staging` | Cleaned source models (`src_*`) |
-| `warehouse` | Facts and dimensions (`fct_*`, `dim_*`) |
-| `marts` | Models used by the API (`mart_*`) |
+| **Foundation** (October) | Repo structure, data generator for receipts, dlt ingestion, first dbt setup, first dashboard on DuckDB |
+| **Warehouse** (early November) | Data model, sources, dims and facts, FastAPI backend, `run_pipeline.py`, generator tests, how-to for building marts |
+| **Snowflake and realism** (late November) | Move to Snowflake with roles per tool, inventory simulation, seasons and Swedish holidays, five years of data, dirty data that can be turned off |
+| **Product** (December) | Marts and dashboard pages per role, data cleaning and tests, 104 products with stock-limited sales and supplier stops, Docker, Terraform, CI, pre-commit, CD and deployment to Azure |
 
-Run `uv run python check_data.py` from the project root to see the row count of every model.
+## Team
 
-### 4. Start the backend (FastAPI)
-
-The API reads the marts from `data/dev.duckdb` in read-only mode.
-
-```bash
-uv run uvicorn backend.main:app --reload
-```
-
-- API: http://localhost:8000
-- Interactive docs: http://localhost:8000/docs
-- Health check: http://localhost:8000/health
-
-Optional environment variables:
-
-| Variable | Default | Description |
-|---|---|---|
-| `DUCKDB_PATH` | `data/dev.duckdb` | Database the API reads from |
-| `MARTS_SCHEMA` | `marts` | Schema where the marts are |
-
-If an endpoint returns `503`, the response's `detail` explains why: the database or mart doesn't exist yet (run `dbt build`), or the database is locked by another process.
-
-### 5. Start the dashboard (Streamlit)
-
-Keep the backend running and open a second terminal:
-
-```bash
-uv run streamlit run dashboard/Toy_Storey.py
-```
-
-The dashboard opens at http://localhost:8501. It only talks to the API, never directly to the database.
-
-To point the dashboard to another API, set `API_URL` (default `http://localhost:8000`).
-
-## Run everything from scratch
-
-Stop the API, Streamlit and any notebooks using DuckDB first, then:
-
-```bash
-rm -rf data
-uv run python run_pipeline.py
-uv run python check_data.py
-```
-
-In PowerShell, use `Remove-Item -Recurse -Force data` instead of `rm -rf data`.
-
-`check_data.py` should show the same number of rows in `raw.sales`, `staging.src_sales`, `warehouse.fct_sales` and `marts.mart_sales`. Then start the API and the dashboard as in the [Quick start](#quick-start).
-
-## Troubleshooting
-
-- **`Database is locked`**: DuckDB allows only one process to write at a time. Close notebooks or tools that have a `.duckdb` file open without `read_only=True`, and don't run dlt or dbt while the API is reading.
-- **dbt says packages are missing**: run `uv run dbt deps` from `dbt_core/`.
-- **Wrong or missing data in the dashboard**: run `uv run python check_data.py` to see which layer is missing rows or has too many. Compare `raw.sales` with the dbt models.
-- **dlt complains about missing tables after deleting `data/`**: dlt keeps its own pipeline state in `~/.dlt/pipelines/toystore`. Delete that folder and run again.
-- **Changes in `dashboard/` don't show up**: stop Streamlit (Ctrl+C) and start it again. Imported modules are not always reloaded automatically.
-- **Old data in the dashboard**: clear Streamlit's cache with **C** or from the menu in the top right corner.
+| | Main contributions |
+|---|---|
+| [Anja Scherwall](https://github.com/Anja-Sche) | Scrum master. Repo structure, dbt setup, data model, source and dim models, Snowflake target, EDA, the **Incoming deliveries** and **Supply** (sales trends) pages, deployment to Azure. |
+| [Rikard Oledal](https://github.com/RikardOledal) | Snowflake setup with roles for dlt, CI and reporting, data cleaning in the source models and the expanded dbt tests, the **Store worker** and **Supply** (returns) pages and their marts |
+| [Felix Kjellberg](https://github.com/FellanNokes) | Product owner and repo owner. Data generator (sales, inventory, seasons, dirty data), dlt ingestion, FastAPI backend, the **Stock level** page, pipeline structure, Docker, Terraform, CI/CD and pre-commit |
