@@ -10,9 +10,9 @@ variable "resource_group_name" {
 }
 
 variable "github_repository" {
-  description = "owner/repo that is allowed to log in as the identity."
+  description = "owner@id/repo@id that is allowed to log in as the identity (GitHub's immutable OIDC subject format)."
   type        = string
-  default     = "FellanNokes/Toy_Storey_Project"
+  default     = "FellanNokes@70801879/Toy_Storey_Project@1410173555"
 }
 
 variable "github_branch" {
