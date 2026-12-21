@@ -88,18 +88,22 @@ jobs:
             echo "### $CONTAINER_APP is not deployed, skipping 💤" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Find the registry
+      - name: Find the registry and log in
         if: steps.deployed.outputs.exists == 'true'
-        run: echo "ACR=$(az acr list -g "$RESOURCE_GROUP" --query '[0].name' -o tsv)" >> "$GITHUB_ENV"
+        run: |
+          ACR=$(az acr list -g "$RESOURCE_GROUP" --query '[0].name' -o tsv)
+          echo "ACR=$ACR" >> "$GITHUB_ENV"
+          az acr login -n "$ACR"
 
-      # Tagged with the git sha (what runs) and latest (what terraform apply uses after a destroy)
+      # Built on the GitHub runner, since ACR Tasks (az acr build) is not available in our region.
+      # Tagged with the git sha (what runs) and latest (what terraform apply uses after a destroy).
       - name: Build and push image
         if: steps.deployed.outputs.exists == 'true'
         run: |
-          az acr build -r "$ACR" \
-            -t "${{ matrix.app }}:${{ github.sha }}" \
-            -t "${{ matrix.app }}:latest" \
-            -f "${{ matrix.app }}/Dockerfile" .
+          IMAGE="$ACR.azurecr.io/${{ matrix.app }}"
+          docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" -f "${{ matrix.app }}/Dockerfile" .
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
 
       - name: Update container app
         if: steps.deployed.outputs.exists == 'true'
