@@ -31,7 +31,7 @@ def show_header() -> None:
 
     This dashboard shows you the popularity of products, those who sold best and those who sold worst.
     It can help with decision making for what to order in the future.
-    Best sold is by default. To see worst sold, klick the square.
+    Best sold is by default. To see worst sold, klick the checkbox.
     """)
 
 
