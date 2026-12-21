@@ -9,6 +9,7 @@ from assets.functions.best_worst_sold import (
     show_kpis,
     worst_sold_filter,
 )
+from style_path import style_path
 
 
 @st.cache_data
@@ -19,6 +20,7 @@ def get_data():
 df = get_data()
 
 st.set_page_config(layout="wide")
+style_path()
 
 
 def layout_result():
