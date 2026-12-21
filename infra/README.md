@@ -35,8 +35,8 @@ Internet ──> dashboard (external ingress, :8501) ──> backend (internal i
 
 ### 1. Remote state (once, by one person)
 ```bash
-az group create -n rg-toystorey-tfstate -l switzerlandnorth
-az storage account create -n sttoystoreytfstate -g rg-toystorey-tfstate -l switzerlandnorth --sku Standard_LRS --allow-blob-public-access false
+az group create -n rg-toystorey-tfstate -l austriaeast
+az storage account create -n sttoystoreytfstate -g rg-toystorey-tfstate -l austriaeast --sku Standard_LRS --allow-blob-public-access false
 az storage container create -n tfstate --account-name sttoystoreytfstate --auth-mode login
 ```
 Everyone who runs Terraform needs the role **Storage Blob Data Contributor** on the storage account.
@@ -72,7 +72,7 @@ az containerapp env show -n toystorey-cae -g rg-toystorey --query properties.env
 It must **not** say `Express`. The mode can never change, so if it does:
 ```bash
 terraform destroy -target=azurerm_container_app_environment.env
-az containerapp env create -n toystorey-cae -g rg-toystorey -l switzerlandnorth \
+az containerapp env create -n toystorey-cae -g rg-toystorey -l austriaeast \
   --logs-workspace-id <id> --logs-workspace-key <key> --enable-workload-profiles
 # (newer CLI versions: --environment-mode WorkloadProfiles, as in the earlier project)
 terraform import azurerm_container_app_environment.env <environment resource id>

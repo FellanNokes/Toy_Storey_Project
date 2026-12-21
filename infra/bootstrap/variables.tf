@@ -1,6 +1,6 @@
 variable "location" {
   type    = string
-  default = "switzerlandnorth"
+  default = "austriaeast"
 }
 
 variable "resource_group_name" {
