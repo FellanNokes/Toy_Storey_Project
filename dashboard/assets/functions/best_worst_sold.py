@@ -51,7 +51,7 @@ def show_filters(df: pd.DataFrame) -> dict:
 
     with col_year:
         years = sorted(df["year"].dropna().astype(int).unique().tolist(), reverse=True)
-        selected_year = st.selectbox("Year", years, index=0)
+        selected_year = st.selectbox("Year", years, index=0, key="bw_year")
 
     with col_quarter:
         quarters = ["All", "first_quarter", "second_quarter", "third_quarter", "fourth_quarter"]
@@ -59,13 +59,14 @@ def show_filters(df: pd.DataFrame) -> dict:
             "Quarter",
             quarters,
             format_func=lambda q: "All" if q == "All" else QUARTER_LABELS.get(q, q),
+            key="bw_quarter",
         )
 
     with col_month:
         months = ["All"] + sorted(
             df.loc[df["year"] == selected_year, "month"].dropna().astype(int).unique().tolist()
         )
-        selected_month = st.selectbox("Month", months)
+        selected_month = st.selectbox("Month", months, key="bw_month")
 
     with col_cat:
         categories = st.multiselect("Category", sorted(df["category"].dropna().unique()))

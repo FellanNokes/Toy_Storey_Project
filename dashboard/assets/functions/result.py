@@ -15,9 +15,6 @@ METRICS = ["revenue", "cost", "profit", "loss_in_returns"]
 CHART_METRICS = ["revenue", "cost", "profit"]
 
 
-st.set_page_config(layout="wide")
-
-
 def show_header() -> None:
     st.title("Revenue/Cost/Profit")
     st.info(
