@@ -24,6 +24,7 @@ dev = [
 line-length = 120
 target-version = "py313"
 extend-exclude = ["EDA", "pipeline/dbt_core"]
+src = [".", "backend", "dashboard", "pipeline/data_generation"]
 
 [tool.ruff.lint]
 select = [
