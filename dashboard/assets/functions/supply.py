@@ -3,7 +3,7 @@ import streamlit as st
 
 
 def show_header() -> None:
-    st.title("Supply & Returns Overview")
+    st.title("Returns Overview")
     st.info("Monitor product returns, return loss, and current inventory levels across categories and brands.")
 
 
