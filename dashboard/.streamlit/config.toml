@@ -5,4 +5,6 @@ secondaryBackgroundColor = "#5893f1"
 textColor = "#14181A"
 font = "Urbanist:https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap"
 
-dataframeHeaderBackgroundColor = "#000000"
+dataframeHeaderBackgroundColor = "#64a77a"
+dataframeHeaderTextColor = "#14181A"
+dataframeBorderColor = "#809b92"

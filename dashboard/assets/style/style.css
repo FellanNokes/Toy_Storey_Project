@@ -53,3 +53,45 @@ h6 *,
     font-size: 14px !important;
     font-weight: 400 !important;
 }
+
+/* st.info background and text color */
+[data-testid="stAlert"],
+[data-testid="stAlert"] > div,
+[data-testid="stAlertContentInfo"] {
+    background: #a7a2c0 !important;
+    background-color: #a7a2c0 !important;
+    color: #000000 !important;
+}
+
+
+/* Force background color for text square nomatter Baseweb-structure*/
+[data-testid="stMultiSelect"] > div > div {
+    background-color: #a7a2c0 !important;
+    border-color: #8c86a8 !important;
+}
+
+/* Make all inner elements transparent so #a7a2c0 shows through, and set dark text */
+[data-testid="stMultiSelect"] > div > div * {
+    background-color: transparent !important;
+    color: #14181A !important;
+    -webkit-text-fill-color: #14181A !important;
+}
+
+
+[role="listbox"] {
+    background-color: #c0bdcf !important;
+    border: 1px solid #8c86a8 !important;
+}
+
+/* Each option inside the dropdown list */
+[role="option"] {
+    background-color: transparent !important;
+    color: #14181A !important;
+}
+
+/* Hover and selected state for options */
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+    background-color: #a7a2c0 !important;
+    color: #14181A !important;
+}

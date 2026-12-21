@@ -20,7 +20,6 @@ def get_data():
 df = get_data()
 
 st.set_page_config(layout="wide")
-style_path()
 
 
 def layout_result():
@@ -37,6 +36,8 @@ def layout_result():
 
     show_kpis(df, kpi_area)
     product_table(df_filtered)
+
+    style_path()
 
 
 if __name__ == "__main__":
