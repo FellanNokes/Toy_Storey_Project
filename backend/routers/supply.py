@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from backend.db import mart, query
-from backend.schemas import SupplyOverview, BestWorstSold
+from backend.schemas import BestWorstSold, SupplyOverview
 
 router = APIRouter(prefix="/supply", tags=["supply"])
 

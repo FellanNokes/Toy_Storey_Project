@@ -6,6 +6,7 @@ from assets.functions.storeworker import (
     show_inventory_table,
     show_kpis,
 )
+
 from data import load_storeworker
 
 show_header()

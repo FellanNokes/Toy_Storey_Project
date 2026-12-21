@@ -16,4 +16,3 @@ app.include_router(supply.router)
 def health() -> dict:
     """Liveness check for the platform. Does not touch the database."""
     return {"status": "ok"}
-

@@ -101,6 +101,7 @@ class Incoming(BaseModel):
     total_prod_amount: float
     cost_inc_deliveries: float
 
+
 class BestWorstSold(BaseModel):
     product_id: str
     product_name: str
@@ -111,4 +112,3 @@ class BestWorstSold(BaseModel):
     revenue: float
     sold_last_month: int
     sold_prev_month: int
-

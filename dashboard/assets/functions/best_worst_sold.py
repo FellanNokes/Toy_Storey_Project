@@ -5,8 +5,11 @@ import streamlit as st
 def add_trend(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["trend"] = df.apply(
-        lambda r: "↑" if r["sold_last_month"] > r["sold_prev_month"]
-        else ("↓" if r["sold_last_month"] < r["sold_prev_month"] else "→"),
+        lambda r: (
+            "↑"
+            if r["sold_last_month"] > r["sold_prev_month"]
+            else ("↓" if r["sold_last_month"] < r["sold_prev_month"] else "→")
+        ),
         axis=1,
     )
     return df
@@ -20,19 +23,21 @@ TABLE_COLUMNS = {
     "amount_sold": "Amount sold",
     "revenue": "Revenue",
     "last_restocked_at": "Last restocked at",
-    "trend": "Trend"
+    "trend": "Trend",
 }
 
 
 def show_header() -> None:
     st.title("Best/Worst sold")
-    st.info(body="""
+    st.info(
+        body="""
     **What can you find here?**
 
     This dashboard shows you the popularity of products, those who sold best and those who sold worst.
     It can help with decision making for what to order in the future.
     Best sold is by default. To see worst sold, klick the checkbox.
-    """)
+    """
+    )
 
 
 def show_kpis(df: pd.DataFrame, container) -> None:
@@ -47,7 +52,7 @@ def show_kpis(df: pd.DataFrame, container) -> None:
         with kpi_cols[1]:
             worst_cat = by_cat.idxmin() if not by_cat.empty else "–"
             st.metric("Worst sold category", worst_cat)
-        
+
 
 def apply_filters(df: pd.DataFrame, filters: dict) -> pd.DataFrame:
     """Return the rows that match the selected filters. Empty selection means no filter."""
@@ -70,7 +75,5 @@ def product_table(df: pd.DataFrame) -> pd.DataFrame:
         table,
         hide_index=True,
         width="stretch",
-        column_config={
-            "Last restocked at": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")
-        },
+        column_config={"Last restocked at": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")},
     )
