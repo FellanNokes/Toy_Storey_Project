@@ -1,7 +1,7 @@
 variable "location" {
   description = "Azure region. Student subscriptions only allow some regions."
   type        = string
-  default     = "switzerlandnorth"
+  default     = "austriaeast"
 }
 
 variable "project_name" {
