@@ -1,4 +1,5 @@
 import streamlit as st
+
 from api_client import get_result
 from assets.functions.result import (
     build_chart,

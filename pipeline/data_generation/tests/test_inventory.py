@@ -4,6 +4,7 @@ from datetime import date
 from itertools import pairwise
 
 import pytest
+
 from inventory import SUPPLY_STOPS, simulate_inventory
 from products import get_products
 from sales import generate_month

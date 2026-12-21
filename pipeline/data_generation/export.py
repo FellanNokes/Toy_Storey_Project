@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 import pandas as pd
+
 from dirty import INVENTORY_DIRT, INVENTORY_DIRT_LEVEL, SALES_DIRT, SALES_DIRT_LEVEL, dirty_data_enabled, make_dirty
 from inventory import simulate_inventory
 from sales import generate_month
