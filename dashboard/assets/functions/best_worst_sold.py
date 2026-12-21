@@ -63,9 +63,7 @@ def show_filters(df: pd.DataFrame) -> dict:
         )
 
     with col_month:
-        months = ["All"] + sorted(
-            df.loc[df["year"] == selected_year, "month"].dropna().astype(int).unique().tolist()
-        )
+        months = ["All"] + sorted(df.loc[df["year"] == selected_year, "month"].dropna().astype(int).unique().tolist())
         selected_month = st.selectbox("Month", months, key="bw_month")
 
     with col_cat:
@@ -101,7 +99,9 @@ def aggregate_products(df: pd.DataFrame) -> pd.DataFrame:
         return df
 
     grouped = (
-        df.groupby(["product_id", "product_name", "category", "brand", "last_restocked_at"], as_index=False, dropna=False)
+        df.groupby(
+            ["product_id", "product_name", "category", "brand", "last_restocked_at"], as_index=False, dropna=False
+        )
         .agg(
             amount_sold=("amount_sold", "sum"),
             revenue=("revenue", "sum"),

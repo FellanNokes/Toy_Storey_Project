@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+
 from assets.functions.formatting import format_compact
 
 

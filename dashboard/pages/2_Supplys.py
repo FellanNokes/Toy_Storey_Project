@@ -4,20 +4,18 @@ from api_client import get_best_worst_sold
 from assets.functions.best_worst_sold import (
     add_trend,
     aggregate_products,
-    apply_filters as apply_bw_filters,
-    product_table as bw_product_table,
-    show_filters as show_bw_filters,
-    show_header as show_bw_header,
-    show_kpis as show_bw_kpis,
     worst_sold_filter,
 )
-from assets.functions.supply import (
-    apply_filters as apply_supply_filters,
-    show_filters as show_supply_filters,
-    show_header as show_supply_header,
-    show_kpis as show_supply_kpis,
-    show_supply_table,
-)
+from assets.functions.best_worst_sold import apply_filters as apply_bw_filters
+from assets.functions.best_worst_sold import product_table as bw_product_table
+from assets.functions.best_worst_sold import show_filters as show_bw_filters
+from assets.functions.best_worst_sold import show_header as show_bw_header
+from assets.functions.best_worst_sold import show_kpis as show_bw_kpis
+from assets.functions.supply import apply_filters as apply_supply_filters
+from assets.functions.supply import show_filters as show_supply_filters
+from assets.functions.supply import show_header as show_supply_header
+from assets.functions.supply import show_kpis as show_supply_kpis
+from assets.functions.supply import show_supply_table
 from data import load_supply
 
 

@@ -1,6 +1,7 @@
 import altair as alt
 import pandas as pd
 import streamlit as st
+
 from assets.functions.formatting import format_compact
 
 quarter_order = {
@@ -44,10 +45,10 @@ def show_kpis(df: pd.DataFrame, container) -> None:
     with container:
         kpi_cols = st.columns(4)
 
-        kpi_cols[0].metric("Revenue (SEK)", format_compact(df['revenue'].sum()))
-        kpi_cols[1].metric("Cost (SEK)", format_compact(df['cost'].sum()))
-        kpi_cols[2].metric("Profit (SEK)", format_compact(df['profit'].sum()))
-        kpi_cols[3].metric("Loss in Returns (SEK)", format_compact(df['loss_in_returns'].sum()))
+        kpi_cols[0].metric("Revenue (SEK)", format_compact(df["revenue"].sum()))
+        kpi_cols[1].metric("Cost (SEK)", format_compact(df["cost"].sum()))
+        kpi_cols[2].metric("Profit (SEK)", format_compact(df["profit"].sum()))
+        kpi_cols[3].metric("Loss in Returns (SEK)", format_compact(df["loss_in_returns"].sum()))
 
 
 def build_plot_data(df: pd.DataFrame, granularity: str, amount: int) -> pd.DataFrame:

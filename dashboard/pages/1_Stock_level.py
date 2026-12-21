@@ -1,16 +1,14 @@
 import streamlit as st
 
 from api_client import get_incoming
-from assets.functions.incoming_deliveries import (
-    apply_filters as apply_inc_filters,
-    product_table as inc_product_table,
-    show_header as show_inc_header,
-    show_kpis as show_inc_kpis,
-)
+from assets.functions.incoming_deliveries import apply_filters as apply_inc_filters
+from assets.functions.incoming_deliveries import product_table as inc_product_table
+from assets.functions.incoming_deliveries import show_header as show_inc_header
+from assets.functions.incoming_deliveries import show_kpis as show_inc_kpis
+from assets.functions.stocklevel import apply_filters as apply_stock_filters
+from assets.functions.stocklevel import show_filters as show_stock_filters
+from assets.functions.stocklevel import show_header as show_stock_header
 from assets.functions.stocklevel import (
-    apply_filters as apply_stock_filters,
-    show_filters as show_stock_filters,
-    show_header as show_stock_header,
     show_low_stock_warning,
     show_stock_level_chart,
     show_stock_table,
