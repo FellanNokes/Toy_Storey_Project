@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from assets.functions.formatting import format_compact
 
 TABLE_COLUMNS = {
     "product_id": "Product ID",
@@ -27,16 +28,16 @@ def show_kpis(df: pd.DataFrame, container) -> None:
         kpi_cols = st.columns(4)
 
         with kpi_cols[0]:
-            st.metric("Amount different products", f"{df['amount_diff_products'].iloc[0]:,.0f}")
+            st.metric("Amount different products", format_compact(df['amount_diff_products'].iloc[0]))
 
         with kpi_cols[1]:
-            st.metric("Amount different brands", f"{df['amount_diff_brands'].iloc[0]:,.0f}")
+            st.metric("Amount different brands", format_compact(df['amount_diff_brands'].iloc[0]))
 
         with kpi_cols[2]:
-            st.metric("Total amount of products", f"{df['total_prod_amount'].iloc[0]:,.0f}")
+            st.metric("Total amount of products", format_compact(df['total_prod_amount'].iloc[0]))
 
         with kpi_cols[3]:
-            st.metric("Cost for incoming deliveries (SEK)", f"{df['cost_inc_deliveries'].iloc[0]:,.0f}")
+            st.metric("Cost for incoming deliveries (SEK)", format_compact(df['cost_inc_deliveries'].iloc[0]))
 
 
 def apply_filters(df: pd.DataFrame, filters: dict) -> pd.DataFrame:
