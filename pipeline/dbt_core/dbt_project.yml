@@ -51,4 +51,4 @@ seeds:
     +schema: staging
 
 vars:
-  high_stock_factor: 1.4
+  high_stock_factor: 2.0
