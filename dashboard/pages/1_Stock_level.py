@@ -6,7 +6,6 @@ from assets.functions.stocklevel import (
     show_stock_level_chart,
     show_stock_table,
 )
-
 from data import load_stocklevel
 
 stocklevel = load_stocklevel()

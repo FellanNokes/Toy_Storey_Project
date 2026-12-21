@@ -1,4 +1,5 @@
 import pytest
+
 from products import get_products
 from sales import generate_month
 

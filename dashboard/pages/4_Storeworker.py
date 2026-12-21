@@ -1,4 +1,5 @@
 import streamlit as st
+
 from assets.functions.storeworker import (
     apply_filters,
     show_filters,
@@ -6,7 +7,6 @@ from assets.functions.storeworker import (
     show_inventory_table,
     show_kpis,
 )
-
 from data import load_storeworker
 
 show_header()
