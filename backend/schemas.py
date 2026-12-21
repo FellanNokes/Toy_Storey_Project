@@ -107,6 +107,9 @@ class BestWorstSold(BaseModel):
     product_name: str
     category: str
     brand: str
+    year: int
+    month: int
+    quarter: str
     last_restocked_at: datetime | None
     amount_sold: int
     revenue: float
