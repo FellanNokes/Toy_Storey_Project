@@ -1,5 +1,6 @@
 import base64
 from pathlib import Path
+
 import streamlit as st
 
 ASSETS_PATH = Path(__file__).parent.parent / "images"
@@ -24,24 +25,23 @@ def clickable_image(image_path: Path, link_target: str) -> None:
 def layout_home_page() -> None:
     st.title("Toy Storey Dashboard")
     st.info(
-        body="""
-        This portal brings together all store dashboards—covering sales, returns, stock levels, incoming deliveries, and financial results—in one place.
-
-        Note: In a production environment, each role (CEO, Sales Manager, Inventory Manager, and Storeworker) would only have access to their own dedicated views through role-based access control. For demonstration purposes, all views are gathered here so you can freely explore each perspective below.
-        """
+        body=(
+            "This portal brings together all store dashboards—covering sales, returns, "
+            "stock levels, incoming deliveries, and financial results—in one place.\n\n"
+            "Note: In a production environment, each role (CEO, Sales Manager, "
+            "Inventory Manager, and Storeworker) would only have access to their own "
+            "dedicated views through role-based access control. For demonstration purposes, "
+            "all views are gathered here so you can freely explore each perspective below."
+        )
     )
 
     st.divider()
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3, col4 = st.columns(4)
     with col1:
         clickable_image(ASSETS_PATH / "ceo.jpeg", "Result")
     with col2:
         clickable_image(ASSETS_PATH / "sales.jpeg", "Supplys")
-
-    st.write("")
-
-    col3, col4 = st.columns(2)
     with col3:
         clickable_image(ASSETS_PATH / "inventory.jpeg", "Stock_level")
     with col4:
