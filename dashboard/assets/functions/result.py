@@ -4,6 +4,12 @@ import streamlit as st
 
 from assets.functions.formatting import format_compact
 
+BAR_COLOR = {
+    "cost": ("High in stock", "#D9534F"),
+    "profit": ("Good in stock", "#2E9E5B"),
+    "revenue": ("Low in stock", "#E8A13A"),
+}
+
 quarter_order = {
     "first_quarter": 1,
     "second_quarter": 2,
@@ -83,7 +89,14 @@ def build_chart(df_plot: pd.DataFrame) -> alt.Chart:
                 axis=alt.Axis(labelAngle=0, labelLimit=0),
             ),
             y="value:Q",
-            color="metric:N",
+            color=alt.Color(
+                "metric:N",
+                scale=alt.Scale(
+                    domain=list(BAR_COLOR.keys()),
+                    range=[c for _, c in BAR_COLOR.values()],
+                ),
+                legend=None,
+            ),
             xOffset="metric:N",
         )
     )

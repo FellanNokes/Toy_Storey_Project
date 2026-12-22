@@ -14,6 +14,7 @@ from assets.functions.stocklevel import (
     show_stock_table,
 )
 from data import load_stocklevel
+from style_path import style_path
 
 
 @st.cache_data(ttl=300)
@@ -59,3 +60,5 @@ with tab_incoming:
 
     show_inc_kpis(df_inc, inc_kpi_area)
     inc_product_table(df_inc_filtered)
+
+    style_path()

@@ -17,6 +17,7 @@ from assets.functions.supply import show_header as show_supply_header
 from assets.functions.supply import show_kpis as show_supply_kpis
 from assets.functions.supply import show_supply_table
 from data import load_supply
+from style_path import style_path
 
 
 @st.cache_data(ttl=300)
@@ -52,3 +53,5 @@ with tab_bw:
 
     show_bw_kpis(df_bw_filtered, kpi_area)
     bw_product_table(df_bw_grouped)
+
+    style_path()

@@ -8,6 +8,7 @@ from assets.functions.storeworker import (
     show_kpis,
 )
 from data import load_storeworker
+from style_path import style_path
 
 show_header()
 
@@ -26,3 +27,5 @@ filtered_df = apply_filters(df, filters)
 
 show_kpis(filtered_df)
 show_inventory_table(filtered_df)
+
+style_path()
