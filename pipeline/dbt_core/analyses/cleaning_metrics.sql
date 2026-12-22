@@ -24,4 +24,3 @@ union all select 'distinct_stock_status', count(distinct stock_status)::varchar 
 
 -- All the way to the dashboard
 union all select 'stocklevel_products', count(*)::varchar from {{ ref('mart_inventory_stocklevel') }}
-union all select 'mart_sales_total', round(sum(total_amount), 2)::varchar from {{ ref('mart_sales') }}

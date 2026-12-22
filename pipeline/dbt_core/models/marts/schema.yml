@@ -2,25 +2,6 @@
 # otherwise the dashboard shows duplicated rows.
 
 models:
-  # One row per receipt
-  - name: mart_sales
-    columns:
-      - name: transaction_id
-        data_tests:
-          - unique
-          - not_null
-      - name: total_amount
-        data_tests:
-          - not_null
-      - name: date
-        data_tests:
-          - not_null
-      - name: transaction_type
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['sale', 'return']
-
   # One row per product, latest snapshot (Stock level page)
   - name: mart_inventory_stocklevel
     data_tests:
