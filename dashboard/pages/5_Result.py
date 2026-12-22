@@ -9,6 +9,7 @@ from assets.functions.result import (
     show_header,
     show_kpis,
 )
+from style_path import style_path
 
 
 @st.cache_data
@@ -37,6 +38,8 @@ def layout_result():
 
     chart = build_chart(df_plot)
     st.altair_chart(chart, use_container_width=True)
+
+    style_path()
 
 
 if __name__ == "__main__":

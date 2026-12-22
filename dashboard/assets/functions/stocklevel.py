@@ -2,12 +2,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from assets.functions.colors import BLUE, GREEN, ORANGE, RED
+
 # Order and colours of the stock levels, from most to least stock
 STOCK_LEVELS = {
-    "high": ("High in stock", "#2E9E5B"),
-    "good": ("Good in stock", "#3B82C4"),
-    "low": ("Low in stock", "#E8A13A"),
-    "out_of_stock": ("Out of stock", "#D9534F"),
+    "high": ("High in stock", GREEN),
+    "good": ("Good in stock", BLUE),
+    "low": ("Low in stock", ORANGE),
+    "out_of_stock": ("Out of stock", RED),
 }
 
 TABLE_COLUMNS = {

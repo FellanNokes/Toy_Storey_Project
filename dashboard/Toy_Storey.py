@@ -1,6 +1,7 @@
 import streamlit as st
 
 from assets.functions.landing_page import layout_home_page
+from style_path import style_path
 
 st.set_page_config(page_title="Toy Storey", layout="wide")
 
@@ -14,4 +15,5 @@ pg = st.navigation(
     ]
 )
 
+style_path()
 pg.run()
