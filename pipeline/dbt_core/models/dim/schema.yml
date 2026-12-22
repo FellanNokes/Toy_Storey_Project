@@ -5,6 +5,11 @@ models:
         data_tests:
           - unique
           - not_null
+      # New
+      - name: date
+        data_tests:
+          - unique
+          - not_null
 
   - name: dim_product
     columns:
@@ -12,6 +17,19 @@ models:
         data_tests:
           - unique
           - not_null
+      # New
+      - name: product_name
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+      - name: reorder_point
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
 
   - name: dim_store
     columns:

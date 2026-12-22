@@ -1,30 +1,128 @@
+# Tests on the raw data from dlt. The source system is allowed to send dirty data,
+# so these only warn: they show how much the cleaning in src has to handle.
+# The same rules are tested as errors on the fct models, after cleaning.
+
 sources:
     - name: sales_data
       database: toy_storey
       schema: staging
       tables:
         - name: sales
+          columns:
+            - name: transaction_id
+              data_tests:
+                - unique
+                - not_null
+            - name: transaction_timestamp
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
+            - name: payment_method
+              data_tests:
+                - accepted_values:
+                    arguments:
+                      values: ['card', 'cash', 'swish']
+                    config:
+                      severity: warn
+            - name: currency
+              data_tests:
+                - accepted_values:
+                    arguments:
+                      values: ['SEK']
+                    config:
+                      severity: warn
+            - name: employee_id
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
+            - name: register_id
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
 
     - name: sales_items_data
       database: toy_storey
       schema: staging
       tables:
         - name: sales__items
+          columns:
+            - name: product_id
+              data_tests:
+                - relationships:
+                    arguments:
+                      to: source('products_data', 'products')
+                      field: product_id
+                    config:
+                      severity: warn
+            - name: unit_price
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
 
     - name: inventory_data
       database: toy_storey
       schema: staging
       tables:
         - name: inventory
+          columns:
+            - name: snapshot_id
+              data_tests:
+                - unique
+                - not_null
 
     - name: inventory_items_data
       database: toy_storey
       schema: staging
       tables:
         - name: inventory__items
+          columns:
+            - name: product_id
+              data_tests:
+                - relationships:
+                    arguments:
+                      to: source('products_data', 'products')
+                      field: product_id
+                    config:
+                      severity: warn
+            - name: stock_status
+              data_tests:
+                - accepted_values:
+                    arguments:
+                      values: ['in_stock', 'low_stock', 'out_of_stock']
+                    config:
+                      severity: warn
+            - name: quantity_on_hand
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
+            - name: quantity_available
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
+            - name: quantity_reserved
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
+            - name: quantity_on_order
+              data_tests:
+                - not_null:
+                    config:
+                      severity: warn
 
     - name: products_data
       database: toy_storey
       schema: staging
       tables:
         - name: products
+          columns:
+            - name: product_id
+              data_tests:
+                - unique
+                - not_null
