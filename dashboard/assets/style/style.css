@@ -58,16 +58,16 @@ h6 *,
 [data-testid="stAlert"],
 [data-testid="stAlert"] > div,
 [data-testid="stAlertContentInfo"] {
-    background: #a7a2c0 !important;
-    background-color: #a7a2c0 !important;
+    background-color: #c5d2c2 !important;
     color: #000000 !important;
+    border-radius: 12px !important;
 }
 
 
-/* Force background color for text square nomatter Baseweb-structure*/
+/* Force background color for select square nomatter Baseweb-structure*/
 [data-testid="stMultiSelect"] > div > div {
-    background-color: #a7a2c0 !important;
-    border-color: #8c86a8 !important;
+    background-color: #9fbda9 !important;
+    border-color: #0a0a0a !important;
 }
 
 /* Make all inner elements transparent so #a7a2c0 shows through, and set dark text */
@@ -77,10 +77,9 @@ h6 *,
     -webkit-text-fill-color: #14181A !important;
 }
 
-
 [role="listbox"] {
-    background-color: #c0bdcf !important;
-    border: 1px solid #8c86a8 !important;
+    background-color: #c5d2c2 !important;
+    border: 1px solid #c5d2c2 !important;
 }
 
 /* Each option inside the dropdown list */
@@ -92,6 +91,28 @@ h6 *,
 /* Hover and selected state for options */
 [role="option"]:hover,
 [role="option"][aria-selected="true"] {
-    background-color: #a7a2c0 !important;
+    background-color: #b0c4aa !important;
     color: #14181A !important;
+}
+
+
+/* KPIs -> border and background */
+[data-testid="stMetric"] {
+    background-color: #7a948c !important;
+    border: 1px solid #111113 !important;
+    border-radius: 12px !important;
+}
+
+/* KPIs indent */
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"] {
+    text-indent: 1rem !important;
+}
+
+/* hover square for graphs */
+#vg-tooltip-element {
+    background-color: #fafcfc;
+    color: #0d0d0e;
+    border: #111113;
 }

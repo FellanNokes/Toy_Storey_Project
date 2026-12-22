@@ -1,10 +1,10 @@
 [theme]
-primaryColor = "#d132af"
-backgroundColor = "#b0c4aa"
-secondaryBackgroundColor = "#5893f1"
-textColor = "#14181A"
+primaryColor = "#b18da9"
+backgroundColor = "#d3e2df"
+secondaryBackgroundColor = "#4f665f"
+textColor = "#080808"
 font = "Urbanist:https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap"
 
-dataframeHeaderBackgroundColor = "#64a77a"
+dataframeHeaderBackgroundColor = "#9fbda9"
 dataframeHeaderTextColor = "#14181A"
-dataframeBorderColor = "#809b92"
+dataframeBorderColor = "#65867a"
