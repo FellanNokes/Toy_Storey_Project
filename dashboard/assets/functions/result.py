@@ -2,12 +2,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from assets.functions.colors import BLUE, GREEN, ORANGE
 from assets.functions.formatting import format_compact
 
-BAR_COLOR = {
-    "cost": ("High in stock", "#D9534F"),
-    "profit": ("Good in stock", "#2E9E5B"),
-    "revenue": ("Low in stock", "#E8A13A"),
+# Label and colour per metric in the chart, in the order the bars are drawn
+BAR_COLORS = {
+    "revenue": ("Revenue", BLUE),
+    "cost": ("Cost", ORANGE),
+    "profit": ("Profit", GREEN),
 }
 
 quarter_order = {
@@ -19,7 +21,7 @@ quarter_order = {
 }
 
 METRICS = ["revenue", "cost", "profit", "loss_in_returns"]
-CHART_METRICS = ["revenue", "cost", "profit"]
+CHART_METRICS = list(BAR_COLORS)
 
 
 def show_header() -> None:
@@ -78,25 +80,34 @@ def build_plot_data(df: pd.DataFrame, granularity: str, amount: int) -> pd.DataF
 def build_chart(df_plot: pd.DataFrame) -> alt.Chart:
     order = list(df_plot["period"])
 
+    # Use the display labels as column names, so the legend shows "Revenue" and not "revenue"
+    labels = [label for label, _ in BAR_COLORS.values()]
+    colours = [colour for _, colour in BAR_COLORS.values()]
+    df_chart = df_plot.rename(columns={metric: label for metric, (label, _) in BAR_COLORS.items()})
+
     return (
-        alt.Chart(df_plot)
-        .transform_fold(CHART_METRICS, as_=["metric", "value"])
+        alt.Chart(df_chart)
+        .transform_fold(labels, as_=["metric", "value"])
         .mark_bar()
         .encode(
             x=alt.X(
                 "period:N",
                 sort=order,
+                title=None,
                 axis=alt.Axis(labelAngle=0, labelLimit=0),
             ),
-            y="value:Q",
+            y=alt.Y("value:Q", title="SEK"),
             color=alt.Color(
                 "metric:N",
-                scale=alt.Scale(
-                    domain=list(BAR_COLOR.keys()),
-                    range=[c for _, c in BAR_COLOR.values()],
-                ),
-                legend=None,
+                sort=labels,
+                scale=alt.Scale(domain=labels, range=colours),
+                legend=alt.Legend(title=None, orient="top"),
             ),
-            xOffset="metric:N",
+            xOffset=alt.XOffset("metric:N", sort=labels),
+            tooltip=[
+                alt.Tooltip("period:N", title="Period"),
+                alt.Tooltip("metric:N", title="Metric"),
+                alt.Tooltip("value:Q", title="SEK", format=",.0f"),
+            ],
         )
     )
