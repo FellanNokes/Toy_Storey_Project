@@ -138,16 +138,15 @@ models:
               arguments:
                 min_value: 0
 
-  # One row per product (Supply page, sales trends)
+  # One row per product and month (Supply page, sales trends)
   - name: mart_supply2
     data_tests:
-      - dbt_utils.equal_rowcount:
+      - dbt_utils.unique_combination_of_columns:
           arguments:
-            compare_model: ref('dim_product')
+            combination_of_columns: [product_id, year, month]
     columns:
       - name: product_id
         data_tests:
-          - unique
           - not_null
       - name: amount_sold
         data_tests:
