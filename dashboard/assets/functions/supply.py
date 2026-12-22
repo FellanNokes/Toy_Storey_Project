@@ -1,6 +1,8 @@
 import pandas as pd
 import streamlit as st
 
+from assets.functions.formatting import format_compact
+
 
 def show_header() -> None:
     st.title("Returns Overview")
@@ -59,10 +61,10 @@ def show_kpis(df: pd.DataFrame) -> None:
     kpi1, kpi2, kpi3 = st.columns(3)
     with kpi1:
         with st.container(border=True):
-            st.metric("Amount Returns", f"{total_returns:,}")
+            st.metric("Amount Returns", format_compact(total_returns))
     with kpi2:
         with st.container(border=True):
-            st.metric("Return Loss", f"{total_return_loss:,.0f} SEK")
+            st.metric("Return Loss (SEK)", format_compact(total_return_loss))
     with kpi3:
         with st.container(border=True):
             st.metric("Return %", f"{return_pct:.2f}%")

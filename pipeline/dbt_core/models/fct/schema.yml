@@ -7,6 +7,22 @@ models:
           arguments:
             combination_of_columns: [transaction_id, line_number]
 
+      # New: sales have positive quantity, returns negative
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(transaction_type = 'sale' and quantity > 0) or (transaction_type = 'return' and quantity < 0)"
+
+      # New: line total matches price, quantity and discount
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "abs(line_total - (unit_price * quantity - discount_amount)) < 0.01"
+
+      # New: every receipt is within opening hours (10-19) in Stockholm time.
+      # Catches timestamps parsed in the wrong time zone.
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "hour(transaction_timestamp) between 10 and 18"
+
     columns:
       - name: date_id
         data_tests:
@@ -15,6 +31,10 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_id
+
+      - name: transaction_timestamp
+        data_tests:
+          - not_null
 
       - name: product_id
         data_tests:
@@ -26,9 +46,22 @@ models:
               config:
                 where: "lower(product_id) != 'unknown'"
 
+      # New
+      - name: transaction_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['sale', 'return']
+
       - name: unit_price
         data_tests:
           - not_null
+          # New: no free or negative prices
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
 
       - name: payment_method
         data_tests:
@@ -48,11 +81,36 @@ models:
         data_tests:
           - not_null
 
+      # New
+      - name: register_id
+        data_tests:
+          - not_null
+
   - name: fct_inventory_snapshot
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [snapshot_id, product_id]
+
+      # New: one snapshot per product and day
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, product_id]
+
+      # New: available + reserved = on hand
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "quantity_available + quantity_reserved = quantity_on_hand"
+
+      # New: the status matches the quantity
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(quantity_on_hand <= 0) = (stock_status = 'out_of_stock')"
+
+      # New: snapshots are taken at 06:00 Stockholm time
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "hour(snapshot_timestamp) = 6"
 
     columns:
       - name: date_id
@@ -86,18 +144,31 @@ models:
               arguments:
                 values: ['in_stock', 'low_stock', 'out_of_stock']
 
+      # New: accepted_range on every quantity, stock can never be negative
       - name: quantity_on_hand
         data_tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
 
       - name: quantity_available
         data_tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
 
       - name: quantity_reserved
         data_tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
 
       - name: quantity_on_order
         data_tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0

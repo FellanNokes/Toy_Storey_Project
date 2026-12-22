@@ -11,7 +11,9 @@ select
     quantity,
     coalesce(
         unit_price,
-        try_to_double(regexp_replace(replace(unit_price__v_text, ',', '.'), '[^0-9.]', ''))
+        try_to_double(regexp_replace(replace(
+            {{ optional_column(source('sales_items_data', 'sales__items'), 'unit_price__v_text') }},
+            ',', '.'), '[^0-9.]', ''))
     ) as unit_price,
     discount_amount,
     vat_rate,

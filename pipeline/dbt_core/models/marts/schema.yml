@@ -1,7 +1,165 @@
+# Every mart has a grain (what one row is). The most important test is that the grain is unique,
+# otherwise the dashboard shows duplicated rows.
+
 models:
+  # One row per receipt
   - name: mart_sales
     columns:
       - name: transaction_id
         data_tests:
           - unique
           - not_null
+      - name: total_amount
+        data_tests:
+          - not_null
+      - name: date
+        data_tests:
+          - not_null
+      - name: transaction_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sale', 'return']
+
+  # One row per product, latest snapshot (Stock level page)
+  - name: mart_inventory_stocklevel
+    data_tests:
+      # Every product in the catalogue shows up on the page
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('dim_product')
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        data_tests:
+          - not_null
+      - name: stock_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['out_of_stock', 'low', 'good', 'high']
+
+  # One row per product with something on order (Incoming deliveries page)
+  - name: mart_inventory_incoming
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        data_tests:
+          - not_null
+      - name: quantity_on_order
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: last_ordered_at
+        data_tests:
+          - not_null
+      - name: line_cost
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  # One row per year and month (Revenue page)
+  - name: mart_result
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [year, month]
+    columns:
+      - name: year
+        data_tests:
+          - not_null
+      - name: month
+        data_tests:
+          - not_null
+      - name: revenue
+        data_tests:
+          - not_null
+      - name: quarter
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['first_quarter', 'second_quarter', 'third_quarter', 'fourth_quarter']
+
+  # One row per product (Store worker page)
+  - name: mart_storeworker
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('dim_product')
+      # Every product should be found in dim_product, 'Unknown' means a join failed
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "product_name != 'Unknown'"
+    columns:
+      - name: product_name
+        data_tests:
+          - unique
+          - not_null
+      - name: quantity_available
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: unit_price
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
+
+  # One row per product and year (Supply page, returns)
+  - name: mart_supply1
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [product_id, year]
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: amount_returns
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: total_sold_qty
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  # One row per product and month (Supply page, sales trends)
+  - name: mart_supply2
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [product_id, year, month]
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: amount_sold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: sold_last_month
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: sold_prev_month
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
