@@ -24,6 +24,15 @@ select
     p.product_name,
     p.category,
     p.brand,
+    year(s.transaction_timestamp) as year,
+    case
+        when month(s.transaction_timestamp) <= 3 then 'first_quarter'
+        when month(s.transaction_timestamp) <= 6 then 'second_quarter'
+        when month(s.transaction_timestamp) <= 9 then 'third_quarter'
+        when month(s.transaction_timestamp) <= 12 then 'fourth_quarter'
+        else 'unknown'
+    end as quarter,
+    month(s.transaction_timestamp) as month,
     i.last_restocked_at,
     coalesce(sum(case when lower(s.transaction_type) = 'sale' then abs(s.quantity) else 0 end), 0) as amount_sold,
     round(coalesce(sum(case when lower(s.transaction_type) = 'sale' then s.line_total else 0 end), 0), 2) as revenue,
