@@ -11,7 +11,14 @@ PRODUCTS_FILE = DATA_DIR / "products.csv"
 INVENTORY_DIR = DATA_DIR / "inventory"
 
 
-@dlt.resource(name="sales", write_disposition="merge", primary_key="transaction_id")
+@dlt.resource(
+    name="sales",
+    write_disposition="merge",
+    primary_key="transaction_id",
+    # Keep the raw text: some source timestamps have no time zone offset,
+    # and dlt would silently read those as UTC. dbt parses them instead.
+    columns={"transaction_timestamp": {"data_type": "text"}},
+)
 def sales():
     for file in sorted(SALES_DIR.glob("sales_*.jsonl")):
         with open(file, encoding="utf-8") as f:

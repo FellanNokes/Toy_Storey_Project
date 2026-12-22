@@ -13,6 +13,15 @@ STEPS = [
     ("Build dbt models", ["uv", "run", "dbt", "build"], ROOT / "dbt_core"),
 ]
 
+# Known, harmless warnings from the Snowflake connector used by dlt and dbt.
+# Only these two are hidden, every other warning is still shown.
+QUIET_WARNINGS = ",".join(
+    [
+        "ignore::FutureWarning:snowflake.connector.connection._connection",
+        "ignore::UserWarning:snowflake.connector._internal.decorators",
+    ]
+)
+
 
 def main():
     parser = argparse.ArgumentParser(description="Generate data, load it with dlt and build it with dbt.")
@@ -20,6 +29,7 @@ def main():
     args = parser.parse_args()
 
     env = os.environ.copy()
+    env["PYTHONWARNINGS"] = QUIET_WARNINGS
     if args.clean:
         env["DIRTY_DATA"] = "off"
 
