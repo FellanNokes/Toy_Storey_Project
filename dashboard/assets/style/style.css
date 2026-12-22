@@ -146,3 +146,14 @@ h6 *,s
     color: #0d0d0e;
     border: #111113;
 }
+
+
+/* Icon for sidebar, in and out */
+[data-testid="stIconMaterial"],
+[data-testid="stSidebarCollapseButton"] span,
+[data-testid="stSidebarHeader"] span[class*="material"],
+.material-symbols-rounded,
+.material-icons {
+    font-family: "Material Symbols Rounded", "Material Icons" !important;
+    font-variant-ligatures: normal !important;
+}
