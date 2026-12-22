@@ -64,10 +64,10 @@ def show_kpis(df: pd.DataFrame) -> None:
             st.metric("Amount Returns", format_compact(total_returns))
     with kpi2:
         with st.container(border=True):
-            st.metric("Return %", f"{return_pct:.2f}%")
+            st.metric("Return Loss (SEK)", format_compact(total_return_loss))
     with kpi3:
         with st.container(border=True):
-            st.metric("Return %", format_compact(return_pct, "%"))
+            st.metric("Return %", f"{return_pct:.2f}%")
 
 
 def show_supply_table(df: pd.DataFrame) -> None:
