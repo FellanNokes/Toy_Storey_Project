@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
 
 .block-container {
-    padding-top: 2rem;
+    padding-top: 4.5rem;
 }
 
 /* Body (Atkinson Hyperlegible, Regular, 20px) */
@@ -11,7 +11,7 @@ html, body, p, div, span, li {
     font-weight: 400;
 }
 
-/* H1 (Urbanist, Bold, 30px) */
+/* H1 (Urbanist, Bold, 80px) */
 h1,
 h1 *,
 [data-testid="stHeadingWithActionElements"] h1 {
@@ -40,7 +40,7 @@ h3 *,
 }
 
 h6,
-h6 *,
+h6 *,s
 [data-testid="stHeadingWithActionElements"] h6 {
     font-family: 'Atkinson Hyperlegible', sans-serif !important;
     font-size: 14px !important;
@@ -64,7 +64,7 @@ h6 *,
 }
 
 
-/* Force background color for select square nomatter Baseweb-structure*/
+/* Force background color for multiselect no matter Baseweb-structure*/
 [data-testid="stMultiSelect"] > div > div {
     background-color: #9fbda9 !important;
     border-color: #0a0a0a !important;
@@ -76,6 +76,7 @@ h6 *,
     color: #14181A !important;
     -webkit-text-fill-color: #14181A !important;
 }
+
 
 [role="listbox"] {
     background-color: #c5d2c2 !important;
@@ -94,6 +95,35 @@ h6 *,
     background-color: #b0c4aa !important;
     color: #14181A !important;
 }
+
+
+/* Force background color for selectbox no matter Baseweb-structure*/
+[data-testid="stSelectbox"] > div > div {
+    background-color: #9fbda9 !important;
+    border-color: #0a0a0a !important;
+}
+
+/* Make all inner elements transparent so #a7a2c0 shows through, and set dark text */
+[data-testid="stSelectbox"] > div > div * {
+    background-color: transparent !important;
+    color: #14181A !important;
+    -webkit-text-fill-color: #14181A !important;
+}
+
+
+/* Force background color for number_input no matter Baseweb-structure*/
+[data-testid="stNumberInput"] > div > div {
+    background-color: #9fbda9 !important;
+    border-color: #0a0a0a !important;
+}
+
+
+/* Force background color for text_input no matter Baseweb-structure*/
+[data-testid="stTextInput"] > div > div {
+    background-color: #9fbda9 !important;
+    border-color: #0a0a0a !important;
+}
+
 
 
 /* KPIs -> border and background */

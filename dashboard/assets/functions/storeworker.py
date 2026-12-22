@@ -141,15 +141,15 @@ def show_kpis(df: pd.DataFrame) -> None:
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        with st.container(border=True):
+        with st.container(border=False):
             st.metric("Matching Products", len(df))
 
     with col2:
-        with st.container(border=True):
+        with st.container(border=False):
             st.metric("Total Units in Stock", int(df["quantity_available"].sum()))
 
     with col3:
-        with st.container(border=True):
+        with st.container(border=False):
             out_of_stock = int((df["quantity_available"] == 0).sum())
             st.metric("Out of Stock", out_of_stock)
 
