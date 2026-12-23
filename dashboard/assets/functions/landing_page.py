@@ -41,8 +41,8 @@ def layout_home_page() -> None:
     with col1:
         clickable_image(ASSETS_PATH / "ceo.jpeg", "Result")
     with col2:
-        clickable_image(ASSETS_PATH / "sales.jpeg", "Supplys")
+        clickable_image(ASSETS_PATH / "sales.jpeg", "Sales")
     with col3:
-        clickable_image(ASSETS_PATH / "inventory.jpeg", "Stock_level")
+        clickable_image(ASSETS_PATH / "inventory.jpeg", "Inventory")
     with col4:
         clickable_image(ASSETS_PATH / "worker.jpeg", "Storeworker")
